@@ -1,8 +1,9 @@
-# Taste
+# 通用约定
+
 - Communicates in Chinese; expects responses in Chinese. Confidence: 0.6
 - Prefers cleaning up / fixing existing problems before taking on new feature work ("先修复已有的问题吧"). Confidence: 0.6
 - Prefers removing dead or abandoned code outright (commented-out features, zero-reference components, stub endpoints) rather than keeping or reviving it. Confidence: 0.5
-- Expects work to be committed to git following the project's commit convention ("按规范 commit"), not left sitting in the working tree. Confidence: 0.6
+- Expects work to be committed to git following the project's commit convention ("按规范 commit"), not left sitting in the working tree — and pushed to the remote as part of the same step ("comit push"), not merely committed locally. Confidence: 0.6
 - Prefers the agent to work autonomously and not pause for confirmation on routine/expected actions ("无需向我确认"). Confidence: 0.6
 - Prefers agent/tooling configuration (e.g. `.commandcode/` settings and taste files) tracked in the repo and shared with the team rather than gitignored. Confidence: 0.6
 - Expects documentation to be completed alongside code changes, not left stale. Confidence: 0.6
