@@ -1,46 +1,44 @@
 ---
-import LinkBar from '@cp/common/LinkBar.astro'
+import PageHeader from '@cp/common/PageHeader.astro'
 import ProjectCard from '@cp/project/ProjectCard.astro'
-import ProjectMiniCard from '@cp/project/ProjectMiniCard.astro'
-import { BannerProjects, githubHost, OtherProjects } from '~/constant'
+import ProjectFeature from '@cp/project/ProjectFeature.astro'
+import ProjectRow from '@cp/project/ProjectRow.astro'
+import { BannerProjects, OtherProjects, ProjectList } from '~/constant'
 import Layout from '~/layouts/Layout.astro'
 
 export const prerender = true
+
+const [featured, ...rest] = BannerProjects
 ---
 
 <Layout title="Projects">
-  <main class="mx-auto max-w-[100ch] flex flex-col px-4 pb-8">
-    <LinkBar
+  <main class="mx-auto max-w-[104ch] px-4 pb-10 sm:px-6">
+    <PageHeader
       title="Projects"
-      href={githubHost}
+      meta={`${ProjectList.length} 个`}
+      description="自己折腾过的项目，大多还在跑。能点进去的线上站点就直接点。"
     />
 
-    <p class="text-sm text-muted-foreground">
-      一些自己折腾过的项目，大多都还在跑。能点进去的线上站点就直接点 😇
-    </p>
+    {featured && (
+      <section class="mb-10">
+        <h2 class="sr-only">精选项目</h2>
+        <ProjectFeature project={featured} />
 
-    { BannerProjects.length > 0 && (
-      <div
-        class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2"
-      >
-        { BannerProjects.map(project => <ProjectCard project={project} />) }
-      </div>
-    ) }
+        {rest.length > 0 && (
+          <div class="mt-4 grid gap-4 sm:grid-cols-2">
+            {rest.map(project => <ProjectCard project={project} />)}
+          </div>
+        )}
+      </section>
+    )}
 
-    { OtherProjects.length > 0 && (
-      <>
-        { BannerProjects.length > 0 && (
-          <h2 class="mt-9 text-sm text-muted-foreground font-semibold">
-            更多项目
-          </h2>
-        ) }
-
-        <div
-          class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
-        >
-          { OtherProjects.map(project => <ProjectMiniCard project={project} />) }
-        </div>
-      </>
-    ) }
+    {OtherProjects.length > 0 && (
+      <section>
+        <h2 class="mb-1 text-sm font-semibold text-foreground">更多项目</h2>
+        <ul class="grid gap-x-10 sm:grid-cols-2">
+          {OtherProjects.map(project => <ProjectRow project={project} />)}
+        </ul>
+      </section>
+    )}
   </main>
 </Layout>

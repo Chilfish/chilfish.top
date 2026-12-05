@@ -1,0 +1,49 @@
+---
+import type { Project } from '~/constant'
+import BrandIcon from '@cp/common/BrandIcon.astro'
+import { ArrowUpRight } from '@lucide/astro'
+import { siGithub } from 'simple-icons'
+
+interface Props {
+  project: Project
+}
+
+const { project } = Astro.props
+const hasRepoLink = project.repo && project.repo !== project.url
+---
+
+<li
+  class="group relative flex items-start justify-between gap-4 border-b border-border py-3.5"
+>
+  <div class="min-w-0">
+    <h3 class="truncate text-sm font-medium text-foreground transition-colors group-hover:text-primary">
+      {project.name}
+    </h3>
+    <p class="mt-0.5 line-clamp-1 text-xs leading-relaxed text-muted-foreground">
+      {project.description}
+    </p>
+  </div>
+
+  <div class="flex shrink-0 items-center gap-3 pt-0.5 text-muted-foreground">
+    {hasRepoLink && (
+      <a
+        href={project.repo}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`${project.name} 源码`}
+        class="relative z-1 transition-colors hover:text-primary"
+      >
+        <BrandIcon icon={siGithub} class="icon" />
+      </a>
+    )}
+    <ArrowUpRight class="icon transition-colors group-hover:text-primary" />
+  </div>
+
+  <a
+    href={project.url}
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label={`打开 ${project.name}`}
+    class="card-overlay z-0 rounded-md focus-visible:outline-2 focus-visible:outline-primary"
+  />
+</li>
