@@ -8,10 +8,13 @@ import { getAllPostsSorted } from '~/utils'
 
 export const prerender = true
 
-// 排序后最早的即最后一篇；避免手写 concat + reduce 的边界问题
 const posts = await getAllPostsSorted()
 const totalPosts = posts.length
-const firstYear = posts.at(-1)?.data.date.getFullYear() ?? new Date().getFullYear()
+// 排序键是 modifiedDate ?? date，末位不一定是发布最早的那篇，按 date 取最小值
+const firstYear = posts.reduce(
+  (min, post) => Math.min(min, post.data.date.getFullYear()),
+  new Date().getFullYear(),
+)
 
 const facts = [
   { label: '文章', value: `${totalPosts}` },
@@ -19,44 +22,89 @@ const facts = [
   { label: '写作始于', value: `${firstYear}` },
 ]
 
-const stack = [
-  'TypeScript',
-  'React',
-  'Astro',
-  'Vue',
-  'Kotlin',
-  'Rust',
-  'Tailwind CSS',
-  'Node.js',
+
+const works = [
+  {
+    name: 'Weibo-archiver',
+    href: 'https://github.com/Chilfish/Weibo-archiver',
+    why: '大眼怎么这么坏😡但其实正在维护另外一套weibo-sdk和桌面版，依旧WIP中',
+  },
+  {
+    name: 'AnonTweet',
+    href: 'https://anon-tweet.chilfish.top',
+    why: '其实一开始是给字幕组烤推用的，也是有一年多了',
+  },
+  {
+    name: '梦限大直播数据台',
+    href: 'https://ymmt.chilfish.top',
+    why: '数据党是管人领域经久不衰的话题',
+  },
+]
+
+// 与「项目」区块不重复：AnonTweet、梦限大直播数据台上面已经讲过来由
+const archives = [
+  { name: 'Tweets Viewer', href: 'https://tweet.chilfish.top', note: '一些 nsy 个人推文全量归档' },
+  { name: 'replive-oyu', href: 'https://replive-oyu.chilfish.top', note: 'fc 来着，但 replive 要下线了…' },
+  { name: '西尾文明暦', href: 'https://nishio.chilfish.top', note: '「32 日」日历' },
+]
+
+const liveRecords = [
+  {
+    date: '2027-03-06',
+    title: '夢限大みゅーたいぷ 2nd Album「It’s our choice」リリースイベント',
+    place: 'アニメイト大阪日本橋 · トーク＆お渡し会',
+    note: '手渡会是什么感觉……',
+  },
+  {
+    date: '2027-03-04 / 05',
+    title: '夢限大みゅーたいぷ LIVE TOUR 2027「YMMTric COUNTER POINT」大阪公演 DAY1 / DAY2',
+    place: 'Zepp Osaka Bayside',
+    note: '两日都中 S 了🤩🤩',
+  },
+  {
+    date: '2026-10-11',
+    title: 'BanG Dream! 13th☆LIVE DAY2 夢限大みゅーたいぷ「DIMENSIONAL OVERLAP」',
+    place: '東京ガーデンシアター',
+    note: '第一次跑现地，前排好爽🤩',
+  },
+  {
+    date: '2026-08-16',
+    title: '反田葉月 1st LIVE tour『全力めるてぃーサマー!!!』特別編 香港公演夜场',
+    place: '麗豪航天城酒店麗豪宴會廳 II',
+    note: '哇是fmt！',
+  },
+  {
+    date: '2025-12-21',
+    title: '渡濑结月 2025 粉丝见面会 第一部 / 第二部',
+    place: '上海兰心大戏院',
+    note: '中止，四字怎么这么坏😡但过了一年还是见着了✌️',
+  },
+  {
+    date: '2025-10-05',
+    title: 'CICF 广州 西尾夕香&木谷高明',
+    place: '琶洲会展',
+    note: '热水🤤老登🤤首次线下见着nsy吧',
+  },
 ]
 ---
 
 <Layout title="About">
   <main class="mx-auto max-w-[92ch] px-4 pb-12 sm:px-6">
-    <PageHeader
-      title="About"
-      description="关于我，以及这个站点在做什么。"
-    />
+    <PageHeader title="About" description="关于我，以及这个站点在做什么。" />
 
     <section class="grid gap-8 sm:grid-cols-[1fr_11rem] sm:items-start">
       <div>
-        <h2 class="text-2xl font-semibold tracking-tight text-foreground">
-          我是 Chilfish
-        </h2>
+        <h2 class="text-2xl font-semibold tracking-tight text-foreground">我是 Chilfish</h2>
         <div class="mt-4 flex max-w-[64ch] flex-col gap-3 text-sm leading-relaxed text-foreground">
+          <p>前端开发者，日常写 TypeScript。</p>
           <p>
-            前端开发者，喜欢折腾一堆东西，热爱开源与帮忙。做项目大多靠一时兴起，
-            会把劲儿一次性用光，然后等下一次心血来潮。
+            想做的事只有一件：把喜欢过的东西留下来。平台会关、号会被夹、直播回放会删，
+            所以一直在写存档工具。
           </p>
           <p>
-            这里主要记录写代码、踩坑和一些没想明白的事，
-            <a class="link" href="/blog">博客</a>
-            偏长文，
-            <a class="link" href="/note">笔记</a>
-            是零散的速记。
-          </p>
-          <p>
-            日常絮絮叨叨更多在微博，日均六七条。
+            日常都在<a class="link" href="https://weibo.com/chilfish" target="_blank" rel="noopener noreferrer">微博</a>，一天六七条，碎但真实。
+            <a class="link" href="https://twitter.com/chilfish_" target="_blank" rel="noopener noreferrer">X</a>
+            偏日语和管人痴的丑态。
           </p>
         </div>
 
@@ -74,6 +122,96 @@ const stack = [
     </section>
 
     <section class="mt-12">
+      <h2 class="text-sm font-semibold text-foreground">项目</h2>
+      <ul class="mt-3 divide-y divide-border border-y border-border">
+        {works.map(({ name, href, why }) => (
+          <li class="grid gap-1 py-3 sm:grid-cols-[11rem_1fr] sm:gap-4">
+            <a
+              class="text-sm font-medium leading-snug text-foreground transition-colors hover:text-primary"
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {name}
+            </a>
+            <span class="text-sm leading-relaxed text-muted-foreground">{why}</span>
+          </li>
+        ))}
+      </ul>
+      <p class="mt-3  text-sm leading-relaxed text-muted-foreground">
+        其余半成品在<a class="link" href="/projects">项目页</a>，大多是同一个问题的不同分支。
+      </p>
+    </section>
+
+    <section class="mt-12">
+      <h2 class="text-sm font-semibold text-foreground">邦多利</h2>
+      <div class="mt-3 flex  flex-col gap-3 text-sm leading-relaxed text-foreground">
+        <p>听得最多的是邦多利的 Live 现场曲，各团都听，偏爱现场的编曲和氛围。</p>
+        <p>
+          现在沉迷<a class="link" href="https://bang-dream.com/artist/yumemita/" target="_blank" rel="noopener noreferrer">夢限大みゅーたいぷ</a>。
+          纸片人痴、声优痴、管人痴都走了一遍，而梦限大刚好把这三样放在同一个名字下：
+          动画角色、直播里的管人、现地站台上的真人。
+        </p>
+        <p>
+          所以大部分工具都是它的副产物——看直播、补回放、追推文，
+          每个环节都觉得「这些应该留下来」。
+        </p>
+      </div>
+    </section>
+
+    <section id="live" class="mt-12 scroll-mt-24">
+      <h2 class="text-sm font-semibold text-foreground">现地</h2>
+      <p class="mt-3 text-sm leading-relaxed text-muted-foreground">
+        远程参与&现地，我来看你们了🥰
+      </p>
+      <dl class="mt-3 divide-y divide-border border-y border-border">
+        {liveRecords.map(({ date, title, place, note }) => (
+          <div class="grid gap-1 py-3 sm:grid-cols-[7rem_1fr] sm:gap-4">
+            <dt class="text-xs whitespace-nowrap tabular-nums text-muted-foreground">{date}</dt>
+            <dd class="flex flex-col gap-0.5">
+              <span class="text-sm font-medium leading-snug text-foreground">{title}</span>
+              <span class="text-xs text-muted-foreground">
+                {[place, note].filter(Boolean).join(' · ')}
+              </span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p class="mt-3  text-sm leading-relaxed text-muted-foreground">
+        完整参战记录在
+        <a class="link" href="https://www.eventernote.com/users/Chilfish/events" target="_blank" rel="noopener noreferrer">Eventernote</a>
+        。
+      </p>
+    </section>
+
+    <section class="mt-12">
+      <h2 class="text-sm font-semibold text-foreground">存档到现在</h2>
+      <div class="mt-3 flex flex-col gap-3 text-sm leading-relaxed text-foreground">
+        <p>
+          最早只是微博，后来一路扩到 X、Instagram、YouTube 直播弹幕。
+          每个平台都写过一遍「怎么把数据读出来」，也都被它们改版整过一遍。
+        </p>
+        <p>
+          梦限大这边更细：每场直播的逐字稿、弹幕、SC、同接，连同成员推文一起进库。
+        </p>
+      </div>
+      <ul class="mt-4 grid gap-2 text-sm sm:grid-cols-2">
+        {archives.map(({ name, href, note }) => (
+          <li>
+            <a
+              class="link font-medium"
+              href={href}
+              {...(href.startsWith('http') && { target: '_blank', rel: 'noopener noreferrer' })}
+            >
+              {name}
+            </a>
+            <span class="ml-2 text-xs text-muted-foreground">{note}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="mt-12">
       <h2 class="text-sm font-semibold text-foreground">这个站点</h2>
       <dl class="mt-3 grid gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-3">
         {facts.map(({ label, value }) => (
@@ -83,60 +221,22 @@ const stack = [
           </div>
         ))}
       </dl>
-      <p class="mt-3 max-w-[68ch] text-sm leading-relaxed text-muted-foreground">
-        Astro 构建，内容放在 Markdown 里，样式用 Tailwind v4 加一套语义 token。
-        除文章详情页外全部预渲染，音乐页按需请求网易云接口。
+      <p class="mt-3  text-sm leading-relaxed text-muted-foreground">
+        Astro 构建，内容放在 Markdown 里，样式用 Tailwind v4 加一套语义 token
       </p>
     </section>
 
     <section class="mt-12">
-      <h2 class="text-sm font-semibold text-foreground">常用技术</h2>
-      <ul class="mt-3 flex flex-wrap gap-2">
-        {stack.map(item => (
-          <li class="rounded-md border border-border px-2.5 py-1 text-xs text-muted-foreground">
-            {item}
-          </li>
-        ))}
-      </ul>
-    </section>
-
-    <section class="mt-12">
-      <h2 class="text-sm font-semibold text-foreground">从哪里开始</h2>
-      <ul class="mt-3 grid gap-2 text-sm sm:grid-cols-2">
-        <li>
-          <a class="link" href="/blog">Blogs</a>
-          <span class="ml-2 text-xs text-muted-foreground">写代码、踩坑与长文</span>
-        </li>
-        <li>
-          <a class="link" href="/note">Notes</a>
-          <span class="ml-2 text-xs text-muted-foreground">零散速记</span>
-        </li>
-        <li>
-          <a class="link" href="/projects">Projects</a>
-          <span class="ml-2 text-xs text-muted-foreground">做过的东西</span>
-        </li>
-        <li>
-          <a class="link" href="/music">Music</a>
-          <span class="ml-2 text-xs text-muted-foreground">最近在听</span>
-        </li>
-      </ul>
-    </section>
-
-    <section class="mt-12">
       <h2 class="text-sm font-semibold text-foreground">联系</h2>
-      <div class="mt-3 flex max-w-[68ch] flex-col gap-2 text-sm leading-relaxed text-foreground">
+      <div class="mt-3 flex  flex-col gap-2 text-sm leading-relaxed text-foreground">
         <p>
-          有问题可以发邮件到
-          <a class="link" href="mailto:chilfish@qq.com">chilfish@qq.com</a>
-          ，忙的时候回复可能不及时。
+          有问题可以发邮件到<a class="link" href="mailto:chilfish@qq.com">chilfish@qq.com</a>，忙的时候回复可能不及时。
         </p>
         <p>
-          代码都在
-          <a class="link" href="https://github.com/Chilfish" target="_blank" rel="noopener noreferrer">GitHub</a>
-          ，想赞助可以看
-          <a class="link" href="/sponsors">Sponsors</a>
-          。
+          代码都在<a class="link" href="https://github.com/Chilfish" target="_blank" rel="noopener noreferrer">GitHub</a>。
+          项目的问题可以先看项目页里对应的仓库与文档，有些可能已经有人问过了。
         </p>
+        <p>想赞助可以看<a class="link" href="/sponsors">Sponsors</a>。</p>
       </div>
     </section>
   </main>
