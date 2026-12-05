@@ -1,20 +1,23 @@
 # 发布清单
 
-**项目**: chilfish.top | **最后更新**: 2026-08-09
+**项目**: chilfish.top | **最后更新**: 2026-12-05
 
 ## 1. 验证门禁
 
-本地全绿后再推送：
+本地全绿后再推送（CI 会跑同一组检查）：
 
 ```bash
 bun run check      # astro check（类型 + content schema）
 bun run lint       # ESLint
+bun run test       # Vitest
 bun run build      # 生产构建
 ```
 
 - [ ] `check` 无类型错误、无 schema 校验失败
 - [ ] `lint` 无 error（warning 可接受，但无遗留 `any` / `console.log`）
+- [ ] `test` 全绿
 - [ ] `build` 成功，`dist/` 产出正常
+- [ ] GitHub Actions CI 绿灯（`.github/workflows/ci.yml`）
 
 ### 产物级核验（构建绿灯之外）
 
@@ -24,6 +27,7 @@ bun run build      # 生产构建
 - [ ] `dist/client/**/*.html` 中无 `Invalid Date`、无 `content="undefined"`
 - [ ] 构建日志无遗留调试输出
 - [ ] 按需路由至少实测一次（`IS_NODE=TRUE bun run build` + `bun run preview`）
+- [ ] 缓存生效：同一按需路由请求两次，`x-astro-cache` 应为 `MISS` → `HIT`（dev 下不生效）
 
 ## 2. 功能冒烟
 
@@ -52,5 +56,5 @@ bun run build      # 生产构建
 
 - [ ] `CHANGELOG.md`：Unreleased 节汇总本里程碑变更
 - [ ] 里程碑发布：Unreleased → 版本节，打 Tag + `gh release create`
-- [ ] Merge 到 `main` → 确认 Vercel Production 部署成功
+- [ ] Merge 到 `main` → 确认 Cloudflare Workers Builds 部署成功
 - [ ] 部署后访问生产域名复核首页与任一文章页

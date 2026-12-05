@@ -12,6 +12,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Adopt Float documentation structure (`docs/`) and AI collaboration guide (`AGENTS.md`)
 - RSS 订阅端点 `/feed`（`src/pages/feed.ts`），输出最近 15 篇博客
 - 首条正式事后分析 `docs/postmortem/001-silent-failure.md`
+- Astro 官方生态盘点文档 `docs/planning/astro-ecosystem.md`（能力矩阵、取舍、升级清单）
+- Vitest 测试：`src/utils/*.test.ts`、`src/plugins/index.test.ts`（`vitest.config.ts` 走 `getViteConfig()`）
+- GitHub Actions CI（`.github/workflows/ci.yml`）：lint / check / test / build
+- Astro 7 路由缓存：`cache.provider` + `routeRules`，见 ADR-012
+- `prerenderConflictBehavior: 'error'`
+
+### Changed
+
+- `/music`、`/feed` 缓存由手写 `Cache-Control` 改为 `Astro.cache.set()` / `context.cache.set()`（Cloudflare 上原写法不进入边缘缓存）
+- `simple-git-hooks` 增加 `pre-push`（`astro check` + `vitest`）
+- 环境变量类型统一由 `env.schema` 生成，移除 `src/env.d.ts` 手写声明
 
 ### Fixed
 

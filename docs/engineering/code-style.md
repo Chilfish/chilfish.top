@@ -62,12 +62,18 @@ import { SITE } from '@/constant/config'
 | 绕过 `src/plugins/` 写一次性解析逻辑 | 插件化到 `src/plugins/`     |
 | 引入 react-router 做客户端路由       | 静态 `<a>` 导航             |
 
+### UI 规范入口
+
+界面相关的全部规则（Token、字号档位、圆角分档、页面类型、导航分层、状态与文案）在
+[`docs/ui-design/`](../ui-design/README.md)。写页面前先读该目录的 `README.md`，不要凭感觉或照搬外部模板。
+
 ## Tailwind v4 / CSS 约定
 
 - **优先 Tailwind 工具类**；颜色用 `global.css` 的语义 token（`bg-background`、`text-muted-foreground`、`border-border`、`bg-primary`），禁止硬编码 hex
 - 全局 token、`@utility` 兼容层在 `src/styles/global.css`；文章排版在 `src/styles/prose.css`
 - Dark mode 由 `.dark` 类切换；不要写 `dark:` 覆盖颜色，token 已随主题变化
 - coss-ui 组件放 `src/components/ui/`，按需引入，不要整包安装
+- 圆角按角色分档（`rounded-md` / `lg` / `xl` / `2xl`），不要全站一个值
 - 交互过渡动画 150-300ms
 - 移动端优先，再用 `sm:` / `md:` / `lg:` 增强
 
@@ -75,11 +81,11 @@ import { SITE } from '@/constant/config'
 
 - 博客 / 笔记 frontmatter 遵循 [AGENTS.md](../../AGENTS.md) 中的 `postSchema`（title + date 必填）
 - Markdown 语法高亮 / 增强统一由 `astro-expressive-code` 处理，不手动内联 `<pre>` 样式
-- 图片增强走 `src/plugins/rehype-image.ts`，不在文章中写死宽高/样式
+- 图片增强走 `src/plugins/image.ts`（satteri hast 插件），不在文章中写死宽高/样式
 
 ## 测试规范
 
-当前项目尚未引入测试框架，对标 Float「测试先行」方向预留：
+测试用 Vitest，配置见 `vitest.config.ts`（`getViteConfig()` 继承 Astro alias 与 Vite 配置）。
 
 ### 命名
 
@@ -91,19 +97,29 @@ describe('formatDate', () => {
 })
 ```
 
-### 规则（引入 Vitest 后）
+### 规则
 
 - **纯函数优先**：`src/utils/`、`src/plugins/` 的纯函数全部可独立测试，零 mock 成本
 - **Fakes over Mocks**：避免 mock 语义漂移
-- 测试文件与源码同目录：`*.test.ts` / `*.spec.ts`
+- 测试文件与源码同目录：`*.test.ts`
+- **覆盖范围**：utils 纯函数 + Markdown 解析管线（断言输出 HTML 片段）；不做组件快照与 E2E
+
+### 命令
+
+```bash
+bun run test         # vitest run
+bun run test:watch   # 监听模式
+```
 
 ## Lint / 类型检查
 
 ```bash
 bun run lint          # ESLint（@antfu/eslint-config + react + astro + format）
 bun run check         # astro check（类型 + content schema）
+bun run test          # Vitest（utils + 解析管线）
 bun run build         # 生产构建
 ```
 
 - 禁止 `--no-verify` 跳过 simple-git-hooks 钩子
+- `pre-commit` 跑 lint-staged（eslint --fix）；`pre-push` 跑 `check` + `test`
 - 无 `TODO()` 遗留（用 `FIXME` + 建 Issue）

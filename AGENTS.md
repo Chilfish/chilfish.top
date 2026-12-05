@@ -16,8 +16,9 @@
 | 修改文章详情/列表            | `src/layouts/PostDetails.astro` + `src/components/post/`                                | 改布局/组件                 |
 | 修改交互组件（React island） | `src/components/post/TableOfContent.tsx`；评论/灯箱在 `PostDetails.astro` 的内联 script | 改 React / 内联脚本         |
 | 修改样式/主题                | `src/styles/global.css`（Tailwind v4 token）+ `src/styles/prose.css`                    | CSS / Tailwind 规则         |
+| 改界面设计/新增页面          | `docs/ui-design/README.md`（入口）→ `patterns.md` / `visual.md`                         | 先读规范再动手              |
 | 修改 UI 组件库               | `src/components/ui/`（coss-ui：Card / Alert / Empty）+ `src/lib/utils.ts`（cn）         | 改 vendored 组件            |
-| 修改内容解析管线             | `src/plugins/`（markdownParse、rehype-image、rehype-link）                              | 改插件                      |
+| 修改内容解析管线             | `src/plugins/`（index、emoji、image、link）                                             | 改插件                      |
 | 修改订阅端点                 | `src/pages/feed.ts`（`@astrojs/rss` + `markdownCompiler`）                              | 改路由                      |
 | 修改渲染模式                 | 页面 `export const prerender` + `astro.config.mjs`                                      | 静态 / 按需渲染             |
 | 修改工具函数                 | `src/utils/`（post、date、fetchMusic）                                                  | 改工具                      |
@@ -27,16 +28,18 @@
 
 ## 文档索引
 
-| 文档     | 路径                                    | 何时阅读         |
-| -------- | --------------------------------------- | ---------------- |
-| 系统架构 | `docs/planning/architecture.md`         | 任何架构级变更前 |
-| 任务清单 | `docs/planning/backlog.md`              | 规划阶段任务     |
-| Git 流程 | `docs/engineering/git-workflow.md`      | 每次 commit / PR |
-| 代码规范 | `docs/engineering/code-style.md`        | 写代码前         |
-| 发布清单 | `docs/engineering/release-checklist.md` | 发布前           |
-| 事后分析 | `docs/postmortem/README.md`             | 防止重复犯错     |
-| 开发日志 | `docs/development-log/README.md`        | 了解历史决策     |
-| 文档索引 | `docs/README.md`                        | 文档总览 + 约定  |
+| 文档     | 路径                                    | 何时阅读            |
+| -------- | --------------------------------------- | ------------------- |
+| 系统架构 | `docs/planning/architecture.md`         | 任何架构级变更前    |
+| 生态选型 | `docs/planning/astro-ecosystem.md`      | 引/删官方包、升级前 |
+| 任务清单 | `docs/planning/backlog.md`              | 规划阶段任务        |
+| Git 流程 | `docs/engineering/git-workflow.md`      | 每次 commit / PR    |
+| 代码规范 | `docs/engineering/code-style.md`        | 写代码前            |
+| 界面规范 | `docs/ui-design/README.md`              | 任何 UI 改动前      |
+| 发布清单 | `docs/engineering/release-checklist.md` | 发布前              |
+| 事后分析 | `docs/postmortem/README.md`             | 防止重复犯错        |
+| 开发日志 | `docs/development-log/README.md`        | 了解历史决策        |
+| 文档索引 | `docs/README.md`                        | 文档总览 + 约定     |
 
 ## 核心约定
 
@@ -84,8 +87,9 @@ chilfish.top 是 Astro 静态优先站（混合渲染，`output: 'server'` + 显
 
 ### 内容管线
 
-- Markdown 解析/增强走 `src/plugins/`（markdownParse、rehype-image、rehype-link），新增转换逻辑优先放这里而非散落在页面组件
+- Markdown 解析/增强走 `src/plugins/`（satteri 的 mdast / hast 插件：emoji、image、link），新增转换逻辑优先放这里而非散落在页面组件
 - 站点元信息与重定向集中在 `src/constant/`，不要在各页面内联重复配置
+- 官方生态取舍（用了什么 / 明确不用什么 / 为什么）见 [docs/planning/astro-ecosystem.md](./docs/planning/astro-ecosystem.md)，引入或移除官方包前先读该文件
 
 ## 架构速览
 
@@ -116,7 +120,7 @@ src/
 ├── layouts/               # Layout / BlogListLayout / PostDetails
 ├── components/            # common/、post/、music/、ui/（coss-ui）
 ├── lib/                   # cn() 类名合并
-├── plugins/               # markdownParse / rehype-image / rehype-link
+├── plugins/               # satteri 插件（index / emoji / image / link）
 ├── utils/                 # post / date / fetchMusic
 ├── constant/              # config / projects / redirects / techs / hostIcons
 ├── styles/                # global.css（token）+ prose.css（文章排版）
@@ -132,10 +136,13 @@ src/
    ```bash
    bun run check    # astro check（类型 + 内容 schema）
    bun run lint     # ESLint（@antfu + astro）
+   bun run test     # Vitest（utils 纯函数 + satteri 解析管线）
    bun run build    # 生产构建
    ```
    - 构建绿灯不等于功能存在：端点 / 路由改动须**实际请求一次**（见 [postmortem/001](./docs/postmortem/001-silent-failure.md)）
    - 产物级检查：`dist/` 有预期端点、HTML 无 `Invalid Date`、日志无调试输出
+   - 缓存改动须 build + preview 后看 `x-astro-cache` 是否为 `MISS` → `HIT`（dev 下不生效）
+   - CI（`.github/workflows/ci.yml`）对 `main` 与所有 PR 跑同一组检查
 5. **Commit**：遵循 Conventional Commits（见 [git-workflow.md](./docs/engineering/git-workflow.md)）
    ```
    feat(blog): add xxx post

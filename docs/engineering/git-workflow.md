@@ -80,7 +80,7 @@ git commit -m "chore(build): add eslint-plugin-astro"
 git commit -m "feat(post): add TableOfContent component"
 
 # Commit 3: 文档
-git commit -m "docs: update code-style for vue islands"
+git commit -m "docs: update code-style for react islands"
 ```
 
 ## 验证门禁
@@ -90,12 +90,13 @@ git commit -m "docs: update code-style for vue islands"
 ```bash
 bun run check      # astro check（类型 + content schema）
 bun run lint       # ESLint（@antfu/eslint-config + eslint-plugin-astro）
+bun run test       # Vitest（utils 纯函数 + satteri 解析管线）
 bun run build      # 生产构建（astro build）
 ```
 
-- `simple-git-hooks` 在 `prepare` 自动安装，pre-commit 钩子已配置（lint-staged + eslint --fix）
+- `simple-git-hooks` 在 `prepare` 自动安装：`pre-commit` 跑 lint-staged（`eslint --fix`），`pre-push` 跑 `check` + `test`
 - **禁止 `--no-verify` 跳过钩子**；钩子失败必须修复根因
-- 测试门禁：当前项目尚无测试脚本；补充 Vitest 后，pre-push 门禁加入 `bun run test`
+- CI（`.github/workflows/ci.yml`）对 `main` 与所有 PR 跑 lint / check / test / build，与本地一致
 
 ## 代码审查
 
@@ -111,10 +112,12 @@ bun run build      # 生产构建（astro build）
 - [ ] 代码逻辑正确，覆盖边界情况
 - [ ] 遵循 [code-style.md](./code-style.md)
 - [ ] 无硬编码色值、无 `any`、无 TODO 遗留
-- [ ] 交互逻辑放在 `.vue` island，而非 `.astro` 静态组件
+- [ ] 交互逻辑放在 `.tsx` island，而非 `.astro` 静态组件
 - [ ] 站点配置集中在 `src/constant/`，无页面内联重复
 - [ ] 内容文章 frontmatter 完整（title + date 必填）
 - [ ] Dark mode 兼容
+- [ ] 纯逻辑改动附带 Vitest 用例
+- [ ] 按需路由缓存走 `routeRules` / `Astro.cache.set()`，未手写 `Cache-Control`
 - [ ] UI 变更附带截图（浏览器实测）
 - [ ] 相关文档已更新；新 Bug 模式写 postmortem
 

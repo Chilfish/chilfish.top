@@ -1,18 +1,22 @@
 # 系统架构
 
-**项目**: chilfish.top | **最后更新**: 2026-08-09
+**项目**: chilfish.top | **最后更新**: 2026-12-05
 
 ## 技术栈
 
-| 层            | 技术                                                                                                                                   |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| 框架          | Astro 7（混合渲染：静态优先，按需路由显式声明）                                                                                        |
-| 岛屿          | React 19（TOC）；评论 / 图片灯箱 / 暗色切换为内联脚本                                                                                  |
-| 样式          | Tailwind v4 + coss-ui 语义 token（`src/styles/global.css`）                                                                            |
-| 内容          | Markdown 内容集合（blog、note）                                                                                                        |
-| 解析          | unified（remark / rehype，`src/plugins/`）+ astro-expressive-code；计划迁 satteri，见 [ADR-010](#adr-010markdown-处理器迁-satteri提议) |
-| 部署          | Cloudflare Workers（`wrangler.jsonc`，见 [cloudflare-migration.md](./cloudflare-migration.md)）                                        |
-| 包管理 / 工具 | Bun、ESLint（@antfu）、simple-git-hooks                                                                                                |
+| 层            | 技术                                                                                                                                                    |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 框架          | Astro 7（混合渲染：静态优先，按需路由显式声明）                                                                                                         |
+| 岛屿          | React 19（TOC）；评论 / 图片灯箱 / 暗色切换为内联脚本                                                                                                   |
+| 样式          | Tailwind v4 + coss-ui 语义 token（`src/styles/global.css`）                                                                                             |
+| 内容          | Markdown 内容集合（blog、note）                                                                                                                         |
+| 解析          | satteri（`@astrojs/markdown-satteri`，`src/plugins/` 自定义 mdast / hast 插件）+ astro-expressive-code，见 [ADR-011](#adr-011markdown-处理器迁-satteri) |
+| 缓存          | Astro 7 路由缓存：`cacheCloudflare()` + `routeRules`，见 [ADR-012](#adr-012路由缓存改用-astrocache-与-routerules)                                       |
+| 部署          | Cloudflare Workers（`wrangler.jsonc`，见 [cloudflare-migration.md](./cloudflare-migration.md)）                                                         |
+| 包管理 / 工具 | Bun、ESLint（@antfu）、simple-git-hooks、Vitest                                                                                                         |
+| CI            | GitHub Actions（`.github/workflows/ci.yml`），见 [ADR-013](#adr-013引入-vitest-与-ci-门禁)                                                              |
+
+> 官方生态的完整取舍（用了什么、明确不用什么、为什么）见 [astro-ecosystem.md](./astro-ecosystem.md)。
 
 ## 架构总览
 
@@ -24,8 +28,7 @@
 │  Astro Content Collections ──→ getCollection()            │
 │       │                                                  │
 │       ▼                                                  │
-│  src/plugins/  markdownParse · rehype-image ·             │
-│                 rehype-link                                │
+│  src/plugins/  emoji(mdast) · image(hast) · link(hast)    │
 │       │                                                  │
 │       ▼                                                  │
 │  src/pages/*.astro（index / posts/[slug] / [type]/[page]  │
@@ -72,9 +75,11 @@ src/
 
 ## 渲染管线
 
-- Markdown 增强集中在 `src/plugins/`：
-  - `markdownParse.ts` — Markdown 解析
-  - `rehype-image.ts` / `rehype-link.ts` — 图片/链接增强
+- Markdown 由 satteri（`@astrojs/markdown-satteri`）解析，自定义插件集中在 `src/plugins/`：
+  - `emoji.ts` — mdast 插件，短码转带 `aria-label` 的 emoji
+  - `image.ts` — hast 插件，图片段落转 `<figure>` + 占位图懒加载（RSS 模式保留原始 `src`）
+  - `link.ts` — hast 插件，外链补 `target` / `rel`，站内 `.md` 链接改写为目录形式
+- `src/plugins/index.ts` 导出 `mdastPlugins` / `hastPlugins`（站点用）与 `markdownCompiler()`（RSS 用，走 `isRss` 变体）
 - 代码高亮由 `astro-expressive-code` 处理（`astro.config.mjs`）
 
 ## 页面路由
@@ -97,12 +102,15 @@ src/
 
 `astro.config.mjs` 使用 `output: 'server'` + adapter 二选一（`IS_NODE=TRUE`→`@astrojs/node`；默认 `@astrojs/cloudflare`），因此**默认按需渲染**，需要静态化的路由必须显式声明 `export const prerender = true`：
 
-| 模式        | 路由                                                                                                                                       | 说明                                                                              |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
-| 预渲染      | `index`、`archives`、`tags/index`、`tags/[tag]/[...page]`、`sponsors`、`404`、`robots.txt`、`projects`、`posts/[slug]`、`[type]/[...page]` | 内容与静态页，构建期生成静态 HTML                                                 |
-| 按需（SSR） | `music`、`feed`、`[...all]`                                                                                                                | 请求期数据 / 正确 MIME / 无限路径；`/music`、`/feed` 在路由内设置 `Cache-Control` |
+| 模式        | 路由                                                                                                                                       | 说明                                                                                         |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| 预渲染      | `index`、`archives`、`tags/index`、`tags/[tag]/[...page]`、`sponsors`、`404`、`robots.txt`、`projects`、`posts/[slug]`、`[type]/[...page]` | 内容与静态页，构建期生成静态 HTML                                                            |
+| 按需（SSR） | `music`、`feed`、`[...all]`                                                                                                                | 请求期数据 / 正确 MIME / 无限路径；缓存由 `routeRules` + `Astro.cache.set()` 声明（ADR-012） |
 
 > 新增纯内容页面时优先加 `prerender = true`；只有需要请求期数据（如 `fetchMusic`）或按需生成时才保持默认。
+>
+> 按需路由的缓存**不要**手写 `Cache-Control` 响应头：Cloudflare 上响应头不进入边缘缓存，
+> 必须走 `routeRules` / `Astro.cache.set()`。验证需 build + preview，观察 `x-astro-cache`。
 
 ## ADR 记录
 
@@ -204,15 +212,41 @@ src/
 - **日期**：2026-12-05
 - **背景**：Vercel 生产部署因 `@vercel/nft` 在旧构建缓存下的嵌套依赖（`estree-walker@2.0.2` 丢失）解析到根部 ESM-only 3.0.3 而失败，本地干净安装不可复现，属平台环境差异；且 Vercel serverless 对 ESM 支持历史包袱重。
 - **决策**：`astro.config.mjs` adapter 二选一——默认 `@astrojs/cloudflare`，`IS_NODE=TRUE` 走 `@astrojs/node`。移除 `@astrojs/vercel` 与 `vercel.json`；`session: false`；缓存头下沉到 `/feed`、`/music` 路由；`wrangler.jsonc` 承载 name/assets/images/vars。CI 用 Workers Builds 连 Git（Settings → Build → Connect）。已完成真实部署实验（`chilfish-top.chilfish.workers.dev`），路由 `/`、`/feed`、`/music`、`/posts/*`、重定向、404 全部实测通过。
-- **后果**：Cloudflare Workers + Workers Assets；`workerd` 运行时本地即接近生产；DNS 已在 Cloudflare，自定义域零成本；push `main` 自动部署。代价：adapter 不再支持 Pages（须 Workers）；缓存头需在路由内设置；构建期 env 需在 Workers Builds 构建变量中配置。
+- **后果**：Cloudflare Workers + Workers Assets；`workerd` 运行时本地即接近生产；DNS 已在 Cloudflare，自定义域零成本；push `main` 自动部署。代价：adapter 不再支持 Pages（须 Workers）；构建期 env 需在 Workers Builds 构建变量中配置。（原先路由内手写缓存头，已由 [ADR-012](#adr-012路由缓存改用-astrocache-与-routerules) 取代。）
 - **备选**：修复 Vercel（关 Build Cache / `overrides` 锁 `estree-walker`）—— 依赖解析可能复现，已弃用。详见 [cloudflare-migration.md](./cloudflare-migration.md)。
 
-## ADR-011：Markdown 处理器迁 satteri（提议）
+## ADR-011：Markdown 处理器迁 satteri
 
-- **状态**：提议（调研完成，A/B 验证通过，待实施）
+- **状态**：已接受（已实施）
 - **日期**：2026-12-05
-- **背景**：`astro.config.mjs` 显式用 `unified()` 覆盖了 Astro 7 的默认处理器，使 remark/rehype 生态的 8 个直接依赖（含 `hast-util-select`、`emojilib` 等传递依赖）长期驻留；而 Astro 7 的默认已是 Rust 实现的 `satteri`，`astro-expressive-code` 也原生支持它。unified 生态整体处于低活跃维护期。
-- **决策**（拟）：删除 `unified()` override，改用 `satteri({ mdastPlugins, hastPlugins, features: { rawHtml: true } })`；把 `rehype-image.ts` / `rehype-link.ts` / `remarkEmoji` 等价重写为 satteri 插件；RSS 的 `markdownCompiler` 改用 `markdownToHtml`。
-- **后果**：移除 8 个直接依赖及大部分传递依赖；解析走 Rust（更快）；同时需实测 `/feed`（SSR）与 Cloudflare `workerd` 下的 WASM 绑定。可见变化：smart punctuation 的 `......`→`……`、`--`→`–`（16 篇）。
+- **背景**：`astro.config.mjs` 原显式用 `unified()` 覆盖了 Astro 7 的默认处理器，使 remark/rehype 生态的 8 个直接依赖（含 `hast-util-select`、`emojilib` 等传递依赖）长期驻留；而 Astro 7 的默认已是 Rust 实现的 `satteri`，`astro-expressive-code` 也原生支持它。unified 生态整体处于低活跃维护期。
+- **决策**：删除 `unified()` override，改用 `satteri({ mdastPlugins, hastPlugins, features: { rawHtml: true } })`；`rehype-image.ts` / `rehype-link.ts` / `remark-emoji` 分别等价重写为 `src/plugins/image.ts`、`link.ts`、`emoji.ts`；RSS 的 `markdownCompiler` 改用 `markdownToHtml` 的 `isRss` 变体。
+- **后果**：移除 8 个直接依赖及大部分传递依赖（约 1.2 MB）；解析走 Rust。可见变化：smart punctuation 的 `......`→`……`、`--`→`–`（涉及 16 篇，satteri 更符合中文排版）。
 - **备选**：保留 unified（不迁移）—— 依赖负担与自维护成本持续；或只迁部分（例如仅图片/链接改 satteri，emoji 留 remark-emoji）—— 两套插件体系并存，收益减半。
 - **详情**：[markdown-pipeline-migration.md](./markdown-pipeline-migration.md)（依赖清单、A/B 实测、实施步骤、验收清单）。
+
+## ADR-012：路由缓存改用 Astro.cache 与 routeRules
+
+- **状态**：已接受（已实施）
+- **日期**：2026-12-05
+- **背景**：`/music` 与 `/feed` 原先在路由内手写 `Cache-Control: public, max-age=86400`。在 Cloudflare Workers 上，仅设响应头**不会进入边缘缓存**——缓存命中前 Worker 仍然执行，两行代码等于空转。Astro 7 已将 `cache` / `routeRules` 转为稳定能力，Cloudflare adapter 14.x 提供 `cacheCloudflare()`。
+- **决策**：
+  - `astro.config.mjs` 增加 `cache.provider`：默认 `cacheCloudflare()`（写 `Cloudflare-CDN-Cache-Control` + `Cache-Tag`，启用 Workers Cache）；`IS_NODE=TRUE` 时用 `memoryCache()`。
+  - 缓存策略集中在 `routeRules`：`/music` 与 `/feed` 均 `maxAge: 86400`、`swr: 3600`。
+  - 路由内改用 `Astro.cache.set()`（页面）/ `context.cache.set()`（端点）表达该路由自身语义，删除手写响应头。
+  - 同时开启 `prerenderConflictBehavior: 'error'`，把预渲染 URL 冲突从警告升级为构建失败。
+- **后果**：缓存命中时不再执行 Worker（仅命中边缘缓存）；策略单一来源（config），路由只表达自身语义。代价：dev 下 `cache.enabled` 为 `false`，验证必须 build + preview；`memoryCache()` 仅在 node 单进程内有效，本地多实例不共享。
+- **备选**：保留响应头 —— 在 Cloudflare 上无实际缓存效果，已弃用；改用 Workers 原生 `caches.default` —— 与 Astro 路由缓存重复，且需自行处理 `routes` / 失效。
+
+## ADR-013：引入 Vitest 与 CI 门禁
+
+- **状态**：已接受（已实施）
+- **日期**：2026-12-05
+- **背景**：项目长期只有「能编译」这一层保证（`check` / `lint` / `build`），`src/utils/` 与 `src/plugins/` 的纯逻辑无回归保护；仓库也没有任何 CI，PR 阶段没有任何自动校验，只有 Cloudflare Workers Builds 在合并后部署。
+- **决策**：
+  - 引入 Vitest，`vitest.config.ts` 用官方 `getViteConfig()` 继承 `astro.config.mjs` 的 alias 与 Vite 配置。
+  - 测试范围收敛为纯函数与解析管线：`src/utils/*.test.ts`、`src/plugins/index.test.ts`；不做组件快照与 E2E。
+  - `package.json` 增加 `test` / `test:watch`；`simple-git-hooks` 增加 `pre-push`（`check` + `test`）。
+  - 新增 `.github/workflows/ci.yml`：push `main` 与所有 PR 上跑 lint / check / test / build。
+- **后果**：逻辑改动有回归网；PR 阶段即可发现问题。代价：每次推送多一轮本地检查与 CI 时长；新逻辑需同步补测试。
+- **备选**：只上 CI 不本地加 pre-push —— 反馈链条变长，本地能挡的问题拖到远端；只做组件测试 —— 当前页面以静态内容为主，收益不足以承担维护成本。
