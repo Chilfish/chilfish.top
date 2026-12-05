@@ -33,5 +33,3 @@ jobs:
 
       - name: Build
         run: bun run build
-        env:
-          IS_NODE: 'TRUE'

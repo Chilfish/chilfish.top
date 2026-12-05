@@ -14,7 +14,7 @@
     "start": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "deploy": "IS_NODE=FALSE astro build && wrangler deploy",
+    "deploy": "astro build && wrangler deploy",
     "astro": "astro",
     "lint": "eslint .",
     "check": "astro check",
@@ -25,7 +25,6 @@
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.10",
     "@astrojs/markdown-satteri": "^0.4.10",
-    "@astrojs/node": "^11.1.15",
     "@astrojs/react": "^7.1.9",
     "@astrojs/rss": "^4.0.20",
     "@base-ui/react": "^1.9.0",

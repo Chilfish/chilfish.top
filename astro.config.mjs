@@ -2,30 +2,20 @@ import { fileURLToPath } from 'node:url'
 import cloudflare from '@astrojs/cloudflare'
 import { cacheCloudflare } from '@astrojs/cloudflare/cache'
 import { satteri } from '@astrojs/markdown-satteri'
-import node from '@astrojs/node'
 import react from '@astrojs/react'
 import sitemap from '@astrojs/sitemap'
 import { transformerNotationDiff, transformerNotationErrorLevel, transformerNotationFocus, transformerNotationHighlight } from '@shikijs/transformers'
 import tailwindcss from '@tailwindcss/vite'
-import { defineConfig, envField, memoryCache } from 'astro/config'
+import { defineConfig, envField } from 'astro/config'
 import { host, imgHost } from './src/constant/config'
 import { hastPlugins, mdastPlugins } from './src/plugins'
 
-// 部署平台：默认 Cloudflare Workers；IS_NODE=TRUE 走 node（本地/自托管）
-const isNode = process.env.IS_NODE === 'TRUE'
+const adapter = cloudflare({ prerenderEnvironment: 'node' })
 
-const adapter = isNode
-  ? node({ mode: 'standalone' })
-  : cloudflare({ prerenderEnvironment: 'node' })
-
-// 路由缓存提供者必须与平台一致：Cloudflare 走边缘 CDN 缓存，node 用进程内内存
-const cache = isNode
-  ? {
-      provider: memoryCache(),
-    }
-  : {
-      provider: cacheCloudflare(),
-    }
+// 路由缓存提供者必须与平台一致：Cloudflare 走边缘 CDN 缓存
+const cache = {
+  provider: cacheCloudflare(),
+}
 
 const {
   NCM_API = '',
