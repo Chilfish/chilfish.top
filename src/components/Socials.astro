@@ -2,73 +2,78 @@
 import { siBilibili, siDiscord, siGithub, siGmail, siNeteasecloudmusic, siSinaweibo, siX, siXiaohongshu } from 'simple-icons'
 import BrandIcon from './common/BrandIcon.astro'
 
-const SocialList = [
+interface Props {
+  class?: string
+}
+
+const { class: className } = Astro.props
+
+const socialList = [
   {
-    name: 'github',
-    link: 'https://github.com/Chilfish',
-    icon: siGithub,
-    color: '#010101',
-  },
+name: 'GitHub',
+link: 'https://github.com/Chilfish',
+icon: siGithub,
+color: '#010101',
+},
   {
-    name: 'gmail',
-    link: 'mailto:chill4fish@gmail.com',
-    icon: siGmail,
-    color: '#E84234',
-  },
+name: 'Gmail',
+link: 'mailto:chill4fish@gmail.com',
+icon: siGmail,
+color: '#E84234',
+},
   {
-    name: 'weibo',
-    link: 'https://weibo.com/chilfish',
-    icon: siSinaweibo,
-    color: '#FF8200',
-  },
+name: '微博',
+link: 'https://weibo.com/chilfish',
+icon: siSinaweibo,
+color: '#FF8200',
+},
   {
-    name: 'bilibili',
-    link: 'https://space.bilibili.com/259486090',
-    icon: siBilibili,
-    color: '#fb7299',
-  },
+name: '哔哩哔哩',
+link: 'https://space.bilibili.com/259486090',
+icon: siBilibili,
+color: '#fb7299',
+},
   {
-    name: 'xiaohongshu',
-    link: 'https://www.xiaohongshu.com/user/profile/62f46c25000000001f0062fd',
-    icon: siXiaohongshu,
-    color: '#FF2442',
-  },
+name: '小红书',
+link: 'https://www.xiaohongshu.com/user/profile/62f46c25000000001f0062fd',
+icon: siXiaohongshu,
+color: '#FF2442',
+},
   {
-    name: 'twitter',
-    link: 'https://twitter.com/chilfish_',
-    icon: siX,
-    color: '#00ACEE',
-  },
+name: 'X',
+link: 'https://twitter.com/chilfish_',
+icon: siX,
+color: '#00ACEE',
+},
   {
-    name: 'discord',
-    link: 'https://discord.com/users/1039168181215961199',
-    icon: siDiscord,
-    color: '#5865F2',
-  },
+name: 'Discord',
+link: 'https://discord.com/users/1039168181215961199',
+icon: siDiscord,
+color: '#5865F2',
+},
   {
-    name: '163 Music',
-    link: 'https://music.163.com/user/home?id=1533509979',
-    icon: siNeteasecloudmusic,
-    color: '#DD001B',
-  },
-] as const
+name: '网易云音乐',
+link: 'https://music.163.com/user/home?id=1533509979',
+icon: siNeteasecloudmusic,
+color: '#DD001B',
+},
+]
 ---
 
-<div class="mt-4">
-  <p>You can find me at</p>
-  <ul class="mt-4 flex flex-wrap items-center gap-2">
-    { SocialList.map(social => (
+<ul class:list={['flex flex-wrap items-center gap-2', className]}>
+  { socialList.map(social => (
+    <li>
       <a
-        style={{
-          'background-color': social.color,
-        }}
         href={social.link}
         title={social.name}
+        aria-label={social.name}
         target="_blank"
-        class="rounded-full p-2 icon-box text-white"
+        rel="noopener noreferrer"
+        style={{ 'background-color': social.color }}
+        class="flex size-9 items-center justify-center rounded-full text-white transition-opacity hover:opacity-85"
       >
-        <BrandIcon icon={social.icon} class="icon" />
+        <BrandIcon icon={social.icon} class="size-4" />
       </a>
-    )) }
-  </ul>
-</div>
+    </li>
+  )) }
+</ul>

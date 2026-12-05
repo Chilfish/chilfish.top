@@ -1,37 +1,57 @@
 ---
 const url = Astro.url
+const year = new Date().getFullYear()
+
+const footerLinks = [
+  { href: '/about', label: 'About' },
+  { href: '/blog', label: 'Blogs' },
+  { href: '/note', label: 'Notes' },
+  { href: '/archives', label: 'Timeline' },
+  { href: '/tags', label: 'Tags' },
+  { href: '/projects', label: 'Projects' },
+  { href: '/music', label: 'Music' },
+  { href: '/sponsors', label: 'Sponsors' },
+  { href: '/feed', label: 'RSS' },
+  { href: 'https://github.com/Chilfish/chilfish.top', label: 'Source' },
+]
+
 const isInPost = url.pathname.startsWith('/posts/')
 ---
 
-<footer
-  class="mt-auto center-col gap-2 py-4 text-xs text-muted-foreground"
->
-  {isInPost && (
-    <p class="px-4 text-center">
-      如未另行说明，那么
-      <a
-        href={url}
-        target="_blank"
-      >
-        本页面
-      </a>
-      中的内容已根据
-      <a
-        href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans"
-        target="_blank"
-      >
-        知识共享署名 4.0 许可
-      </a>
-      获得了许可
+<footer class="mt-16 border-t border-border">
+  <div class="mx-auto max-w-[1120px] px-4 pt-8 pb-10 sm:px-6">
+    {isInPost && (
+      <p class="mb-6 max-w-[68ch] text-xs leading-relaxed text-muted-foreground">
+        如未另行说明，那么
+        <a href={url} target="_blank" rel="noopener noreferrer">本页面</a>
+        中的内容已根据
+        <a
+          href="https://creativecommons.org/licenses/by/4.0/deed.zh-hans"
+          target="_blank"
+          rel="noopener noreferrer"
+        >知识共享署名 4.0 许可</a>
+        获得了许可。
+      </p>
+    )}
+
+    <nav aria-label="页脚导航">
+      <ul class="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+        {footerLinks.map(({ href, label }) => (
+          <li>
+            <a
+              href={href}
+              class="text-muted-foreground transition-colors hover:text-foreground"
+              {...(href.startsWith('http') && { target: '_blank', rel: 'noopener noreferrer' })}
+            >
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <p class="mt-6 text-xs tabular-nums text-muted-foreground">
+      © 2023-{year} Chilfish · Built with Astro
     </p>
-  )}
-  <p>
-    Copyright © 2023-{ new Date().getFullYear() }
-    <a
-      href="https://github.com/Chilfish"
-      target="_blank"
-    >
-      @Chilfish
-    </a>
-  </p>
+  </div>
 </footer>

@@ -1,53 +1,48 @@
 ---
-import { formatDate } from '~/utils'
+import { formatMonthDay } from '~/utils'
 
-interface Post {
+interface TimelinePost {
   title: string
   href: string
   time: Date | string
 }
 
 interface Props {
-  timelines: Post[]
+  timelines: TimelinePost[]
 }
 
 const { timelines } = Astro.props
 
-const posts: {
-  year: number
-  posts: Post[]
-}[] = []
-
-const years = new Set(timelines.map(({ time }) => new Date(time).getFullYear()))
-
-years.forEach((year) => {
-  const postsInYear = timelines.filter(({ time }) => new Date(time).getFullYear() === year)
-  posts.push({
-    year,
-    posts: postsInYear,
-  })
-})
+const groups = [
+...Map.groupBy(timelines, post => new Date(post.time).getFullYear()),
+]
 ---
 
-<ul class="timelines mx-auto center-col gap-2 px-6 transition-[width] sm:w-[72ch]">
-  { posts.map(data => (
-    <>
-      <h2 class="mt-6 w-full text-left text-lg font-bold">
-        {data.year}, {data.posts.length}篇
-      </h2>
-      { data.posts.map(({ title, href, time }, idx, posts) => (
-        <li class="relative w-full flex items-center gap-2">
-          <div class="absolute left-0 top-2 h-full flex justify-center">
-            <span class="absolute top-0 size-2.5 rounded-full bg-primary" />
-            {idx < posts.length - 1 && <span class="absolute top-2 left-[-1px] h-full w-0.5 bg-primary" />}
-          </div>
+<div class="flex flex-col gap-10">
+  {groups.map(([year, posts]) => (
+    <section>
+      <div class="mb-1 flex items-baseline justify-between border-b border-border pb-2">
+        <h2 class="text-base font-semibold tabular-nums text-foreground">{year}</h2>
+        <span class="text-xs tabular-nums text-muted-foreground">{posts.length} 篇</span>
+      </div>
 
-          <div class="w-full flex items-center justify-between gap-4 pl-4 text-sm [&_a:hover]:underline">
-            <a href={href}>{title}</a>
-            <time class="ml-2 min-w-fit">{formatDate(time)}</time>
-          </div>
-        </li>
-      ))}
-    </>
+      <ul class="divide-y divide-border">
+        {posts.map(({ title, href, time }) => (
+          <li>
+            <a
+              href={href}
+              class="group -mx-3 flex items-baseline gap-4 rounded-md px-3 py-2.5 text-sm transition-colors hover:bg-accent/40"
+            >
+              <time class="w-12 shrink-0 tabular-nums text-muted-foreground">
+                {formatMonthDay(time)}
+              </time>
+              <span class="min-w-0 flex-1 text-foreground transition-colors group-hover:text-primary">
+                {title}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
   ))}
-</ul>
+</div>

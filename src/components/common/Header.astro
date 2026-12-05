@@ -1,50 +1,80 @@
 ---
-import { Heart, LayoutGrid, Music, Newspaper } from '@lucide/astro'
 import { siGithub } from 'simple-icons'
 import BrandIcon from './BrandIcon.astro'
 import DarkToggle from './DarkToggle.astro'
 import Image from './Image.astro'
+
+// 只放顶层板块。文章维度的导航（Notes / Timeline / Tags）在列表页的二级导航里
+const navLinks = [
+  { href: '/blog', label: 'Blogs' },
+  { href: '/projects', label: 'Projects' },
+  { href: '/music', label: 'Music' },
+  { href: '/about', label: 'About' },
+] as const
+
+const path = Astro.url.pathname
+function isActive(href: string) {
+  return href === '/'
+    ? path === '/'
+    : path.startsWith(href)
+}
 ---
 
-<header
-  class="sticky top-0 z-[100] mb-6 h-14 flex items-center justify-between border-b border-border bg-background/80 px-4 backdrop-blur-md trans-all lg:px-80"
->
-  <a
-    href="/"
-    class="min-w-fit center gap-3"
-  >
-    <Image
-      class="rounded-full"
-      src="/avatar.webp"
-      alt="Chilfish's avatar"
-      height={32}
-      width={32}
-    />
-    <h1
-      class="bg-linear-to-r from-blue-400 to-purple-500 bg-clip-text text-xl text-transparent dark:from-blue-500 dark:to-purple-600"
-    >
-      Chilfish
-    </h1>
-  </a>
-
-  <nav
-    class="w-full text-base"
-  >
-    <ul
-      class="ml-auto w-fit center gap-2 [&_a:hover]:text-primary"
-    >
-      <a href="/music" title="Music"> <Music class="icon" /> </a>
-      <a href="/sponsors" title="Sponsors"> <Heart class="icon" /> </a>
-      <a href="/blog" title="Blogs"> <Newspaper class="icon" /> </a>
-      <a href="/projects" title="Projects"> <LayoutGrid class="icon" /> </a>
+<header class="masthead sticky top-0 z-[100]">
+  <div class="mx-auto w-full max-w-[1120px] px-4 sm:px-6">
+    <div class="h-13 flex items-center justify-between gap-6">
       <a
-        title="Github repo"
-        target="_blank"
-        href="https://github.com/chilfish"
+        href="/"
+        class="min-w-fit flex items-center gap-2.5"
       >
-        <BrandIcon icon={siGithub} class="icon" />
+        <Image
+          class="rounded-full"
+          src="/avatar.webp"
+          alt="Chilfish's avatar"
+          height={26}
+          width={26}
+        />
+        <span class="text-sm font-semibold tracking-tight text-foreground">Chilfish</span>
       </a>
-      <DarkToggle />
-    </ul>
-  </nav>
+
+      <div class="flex items-center gap-1">
+        <a
+          href="https://github.com/chilfish"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="GitHub"
+          class="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+        >
+          <BrandIcon icon={siGithub} class="icon" />
+        </a>
+        <DarkToggle />
+      </div>
+    </div>
+
+    <nav
+      aria-label="主导航"
+      class="-mx-4 border-t border-border/60 px-4 sm:-mx-6 sm:px-6"
+    >
+      <ul class="scrollbar-none flex items-center gap-5 overflow-x-auto text-sm">
+        {navLinks.map(({ href, label }) => (
+          <li class="shrink-0">
+            <a
+              href={href}
+              aria-current={isActive(href)
+? 'page'
+: undefined}
+              class:list={[
+                'block py-2.5 transition-colors',
+                isActive(href)
+                  ? 'font-medium text-foreground'
+                  : 'text-muted-foreground hover:text-foreground',
+              ]}
+            >
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
 </header>

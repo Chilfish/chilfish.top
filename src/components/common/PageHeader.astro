@@ -1,0 +1,26 @@
+---
+interface Props {
+  title: string
+  meta?: string
+  description?: string
+  class?: string
+}
+
+const { title, meta, description, class: className = '' } = Astro.props
+---
+
+<header class:list={['mb-6 border-b border-border pb-5', className]}>
+  <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+    <h1 class="text-2xl font-semibold tracking-tight text-foreground">
+      {title}
+    </h1>
+    {meta && (
+      <span class="text-xs tabular-nums text-muted-foreground">{meta}</span>
+    )}
+  </div>
+  {description && (
+    <p class="mt-2 max-w-[65ch] text-sm leading-relaxed text-muted-foreground">
+      {description}
+    </p>
+  )}
+</header>

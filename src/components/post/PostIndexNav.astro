@@ -1,0 +1,33 @@
+---
+const path = Astro.url.pathname
+
+const items = [
+  { href: '/blog', label: 'Blogs', match: /^\/blog/ },
+  { href: '/note', label: 'Notes', match: /^\/note/ },
+  { href: '/tags', label: 'Tags', match: /^\/tags/ },
+  { href: '/archives', label: 'Timeline', match: /^\/archives/ },
+]
+---
+
+<nav
+  aria-label="文章导航"
+  class="mb-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm"
+>
+  {items.map(({ href, label, match }) => {
+    const active = match.test(path)
+    return (
+      <a
+        href={href}
+        aria-current={active ? 'page' : undefined}
+        class:list={[
+          'transition-colors',
+          active
+            ? 'font-medium text-foreground underline decoration-primary decoration-2 underline-offset-8'
+            : 'text-muted-foreground hover:text-foreground',
+        ]}
+      >
+        {label}
+      </a>
+    )
+  })}
+</nav>
