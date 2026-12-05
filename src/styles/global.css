@@ -276,6 +276,20 @@
   }
 }
 
+/* 正文里的行内链接；与 article a 共用同一套视觉 */
+@utility link {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in srgb, var(--primary) 55%, transparent);
+  text-underline-offset: 3px;
+  transition: color 150ms ease-out, text-decoration-color 150ms ease-out;
+
+  &:hover {
+    color: var(--primary);
+    text-decoration-color: var(--primary);
+  }
+}
+
 /* ---------- 顶栏：滚动后才显出分隔线与毛玻璃 ---------- */
 
 .masthead {
