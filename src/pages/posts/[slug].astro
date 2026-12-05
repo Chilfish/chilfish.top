@@ -2,7 +2,7 @@
 import type { GetStaticPaths } from 'astro'
 import type { Post, PrevNext } from '~/types'
 import PostDetails from '~/layouts/PostDetails.astro'
-import { getAllPosts } from '~/utils'
+import { getAllPostsSorted, postHref, postSlug } from '~/utils'
 
 type Props = {
   post: Post
@@ -15,30 +15,30 @@ const { post, prev, next } = Astro.props
 export const prerender = true
 
 export const getStaticPaths = (async () => {
-  const posts = await getAllPosts(true)
-  return posts.flat().map((post, idx, _posts) => {
-    const prevP = _posts[idx - 1] as Post | undefined
-    const nextP = _posts[idx + 1] as Post | undefined
-    const slug = post.id.split('/').reverse()[0]
+  const posts = await getAllPostsSorted()
+
+  return posts.map((post, idx) => {
+    const prevPost = posts[idx - 1]
+    const nextPost = posts[idx + 1]
 
     return {
       props: {
         post,
         prev: {
-          title: prevP?.data.title,
-          link: prevP
-? `/posts/${prevP.id.split('/').reverse()[0]}/`
+          title: prevPost?.data.title,
+          link: prevPost
+? postHref(prevPost.id)
 : undefined,
         },
         next: {
-          title: nextP?.data.title,
-          link: nextP
-? `/posts/${nextP.id.split('/').reverse()[0]}/`
+          title: nextPost?.data.title,
+          link: nextPost
+? postHref(nextPost.id)
 : undefined,
         },
       },
       params: {
-        slug,
+        slug: postSlug(post.id),
       },
     }
   })

@@ -3,8 +3,7 @@ import type { GetStaticPaths } from 'astro'
 
 import type { PostPage } from '~/types'
 import PostTimeLine from '~/components/post/PostTimeLine.astro'
-import { pageSize } from '~/constant/config'
-
+import { notePageSize, pageSize } from '~/constant/config'
 import BlogListLayout from '~/layouts/BlogListLayout.astro'
 import Layout from '~/layouts/Layout.astro'
 import { getAllPosts } from '~/utils'
@@ -12,25 +11,20 @@ import { getAllPosts } from '~/utils'
 export const prerender = true
 
 export const getStaticPaths = (async ({ paginate }) => {
-  const posts = await getAllPosts()
-  const [blogs, notes] = posts
+  const [blogs, notes] = await getAllPosts()
   return [
     ...paginate(blogs, {
-      pageSize,
-      params: {
-        type: 'blog',
-      },
-    }),
+pageSize,
+params: { type: 'blog' },
+}),
     ...paginate(notes, {
-      pageSize: 1000,
-      params: {
-        type: 'note',
-      },
-    }),
+pageSize: notePageSize,
+params: { type: 'note' },
+}),
   ]
 }) satisfies GetStaticPaths
 
-type Props = {
+interface Props {
   page: PostPage
 }
 

@@ -4,25 +4,18 @@ import type { GetStaticPaths } from 'astro'
 import type { PostPage } from '~/types'
 import { pageSize } from '~/constant/config'
 import BlogListLayout from '~/layouts/BlogListLayout.astro'
-import { filterTags, getAllPosts, getPostsByTag } from '~/utils'
+import { countTags, getAllPosts, getPostsByTag } from '~/utils'
 
 export const prerender = true
 
 export const getStaticPaths = (async ({ paginate }) => {
   const posts = (await getAllPosts()).flat()
-  const tags = [
-...new Set(filterTags(posts)),
-]
+  const tags = countTags(posts).map(([tag]) => tag)
 
-  return tags.flatMap((_tag) => {
-    const tag = _tag.toLowerCase()
-    const blogsByTag = getPostsByTag(posts, tag)
-
-    return paginate(blogsByTag, {
-      pageSize,
-      params: { tag },
-    })
-  })
+  return tags.flatMap(tag => paginate(getPostsByTag(posts, tag), {
+    pageSize,
+    params: { tag },
+  }))
 }) satisfies GetStaticPaths
 
 interface Props {

@@ -1,24 +1,28 @@
 import type { APIRoute } from 'astro'
 import { redirectMap } from '~/constant/redirects'
-import { getAllPosts } from '~/utils'
+import { getAllPosts, postHref } from '~/utils'
 
-// 包含 diary：日记旧链同样需要跳转
-const posts = await getAllPosts(true)
-const slugs = new Set(posts.flat().map(post => post.id))
+const posts = await getAllPosts()
+/** 旧链形如 /blog/<id>、/note/<id>，id 可能带子目录（dev-log/foo） */
+const collections = new Set<string>(['blog', 'note'])
+const ids = new Set(posts.flat().map(post => post.id))
 
 /**
- * 尝试将打平之前的 url 重定向到新的 url，对于错误的 url 重定向到 404
+ * 兜底路由：
+ * - 打平前的旧文章 URL（/blog/<id>、/note/<id>）→ /posts/<slug>/
+ * - 社交短链 → 站外地址
+ * - 其余 → 404
  */
 export const GET: APIRoute = async ({ redirect, url }) => {
-  const segments = url.pathname.split('/').filter(Boolean)
-  const legacySlug = segments.slice(1).join('/')
+  const [first, ...rest] = url.pathname.split('/').filter(Boolean)
+  const legacyId = rest.join('/')
 
-  if (slugs.has(legacySlug))
-    return redirect(`/posts/${segments[segments.length - 1]}/`)
+  if (collections.has(first) && ids.has(legacyId))
+    return redirect(postHref(legacyId), 301)
 
-  const to = redirectMap.find(item => item.from === url.pathname)?.to
-  if (to)
-    return redirect(to)
+  const target = redirectMap.get(url.pathname)
+  if (target)
+    return redirect(target, 302)
 
-  return redirect('/404')
+  return redirect('/404', 302)
 }

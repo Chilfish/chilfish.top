@@ -1,11 +1,11 @@
 ---
 import PostTimeLine from '~/components/post/PostTimeLine.astro'
 import Layout from '~/layouts/Layout.astro'
-import { getAllPosts, sortPostsByDate } from '~/utils'
+import { getAllPostsSorted } from '~/utils'
 
 export const prerender = true
 
-const posts = sortPostsByDate((await getAllPosts(true)).flat())
+const posts = await getAllPostsSorted()
 ---
 
 <Layout title="Timeline">

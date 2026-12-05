@@ -3,7 +3,7 @@ import PageHeader from '@cp/common/PageHeader.astro'
 import SongLists from '@cp/music/SongLists.astro'
 import Layout from '~/layouts/Layout.astro'
 
-Astro.response.headers.set('Cache-Control', 'public, max-age=86400')
+Astro.cache.set({ maxAge: 86400, swr: 3600 })
 ---
 
 <Layout title="Music Records">

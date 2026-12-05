@@ -2,25 +2,13 @@
 import PageHeader from '@cp/common/PageHeader.astro'
 import PostIndexNav from '@cp/post/PostIndexNav.astro'
 import Layout from '~/layouts/Layout.astro'
-import { filterTags, getPosts } from '~/utils'
+import { countTags, getAllPosts } from '~/utils'
 
 export const prerender = true
 
-const posts = await getPosts('blog')
-const allTags = filterTags(posts)
-
-const tagsWithCount: {
-  [tag: string]: number
-} = {}
-
-allTags.forEach((tag) => {
-  const count = allTags.filter(t => t === tag).length
-  tagsWithCount[tag] = count
-})
-
-const sortedTags = Object
-  .entries(tagsWithCount)
-  .toSorted((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+// 与 tags/[tag] 路由保持同一口径：blog + note 一起统计
+const posts = (await getAllPosts()).flat()
+const sortedTags = countTags(posts)
 ---
 
 <Layout title="Tags">
@@ -40,7 +28,7 @@ const sortedTags = Object
             href={`/tags/${tag}/`}
             class="group flex items-baseline justify-between gap-4 border-b border-border py-2.5 text-sm transition-colors hover:text-primary"
           >
-            <span class="truncate">
+            <span class="min-w-0 break-words">
               <span class="mr-1 text-muted-foreground">#</span>{tag}
             </span>
             <span class="shrink-0 text-xs tabular-nums text-muted-foreground">

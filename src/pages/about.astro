@@ -4,16 +4,14 @@ import PageHeader from '@cp/common/PageHeader.astro'
 import Socials from '@cp/Socials.astro'
 import { ProjectList } from '~/constant'
 import Layout from '~/layouts/Layout.astro'
-import { getAllPosts } from '~/utils'
+import { getAllPostsSorted } from '~/utils'
 
 export const prerender = true
 
-const [blogs, notes] = await getAllPosts(true)
-const totalPosts = blogs.length + notes.length
-const firstYear = blogs
-  .map(({ data }) => data.date.getFullYear())
-  .concat(notes.map(({ data }) => data.date.getFullYear()))
-  .reduce((min, year) => Math.min(min, year), new Date().getFullYear())
+// 排序后最早的即最后一篇；避免手写 concat + reduce 的边界问题
+const posts = await getAllPostsSorted()
+const totalPosts = posts.length
+const firstYear = posts.at(-1)?.data.date.getFullYear() ?? new Date().getFullYear()
 
 const facts = [
   { label: '文章', value: `${totalPosts}` },
@@ -71,7 +69,7 @@ const stack = [
         width={176}
         height={176}
         lazy={false}
-        class="hidden size-40 rounded-2xl border border-border object-cover sm:block"
+        class="hidden size-40 rounded-lg border border-border object-cover sm:block"
       />
     </section>
 
