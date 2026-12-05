@@ -10,6 +10,7 @@
 - Dislikes drawn-out investigation phases: when asked to audit/refactor, expects the agent to start actually editing files promptly instead of accumulating read-only analysis ("你认真先改…"). Confidence: 0.55
 - Prefers agent/tooling configuration (e.g. `.commandcode/` settings and taste files) tracked in the repo and shared with the team rather than gitignored. Confidence: 0.6
 - Expects documentation to be completed alongside code changes, not left stale — when handing off a batch of fixes he explicitly asks for the matching docs to be written too ("也补充上对应的文档"), as part of the same pass rather than a follow-up. Confidence: 0.7
+- Keeps a dated development log and expects missing entries to be reconstructed by the agent from `git log`/`git show` (plus working-tree state) on its own — not by asking him to recap — and the same pass must propagate those facts into the related spec/planning docs so nothing contradicts the log. Confidence: 0.5
 - Prefers curated, quality-filtered public showcases over exhaustive listings — excludes outdated or private work from public pages ("有些过时或者 in private 的就不一定要展示了"). Confidence: 0.55
 - Delegates presentation/design choices to the agent and asks for recommendations with trade-offs laid out, but makes the final call himself rather than always accepting the recommended default. Confidence: 0.45
 - Prefers monochrome, theme-adaptive (currentColor) icons over brand-colored logos and hand-picked hex colors — chose an all-lucide single-color tech-icon set over simple-icons brand marks. Confidence: 0.5
