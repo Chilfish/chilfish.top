@@ -1,17 +1,18 @@
 import { z } from 'astro/zod'
 import { githubHost, imgHost } from './config'
 
-export const projectSchema = z.object({
-  name: z.string(),
-  description: z.string(),
+const projectSchema = z.object({
+  name: z.string().min(1),
+  description: z.string().min(1),
   banner: z.url().optional(),
   url: z.url(),
   repo: z.url().optional(),
 })
 
 export type Project = z.infer<typeof projectSchema>
+export type BannerProject = Project & { banner: string }
 
-export const ProjectList: Project[] = [
+const projects: Project[] = [
   {
     name: 'Weibo-archiver',
     description: '将新浪微博导出存档备份的在线工具，趁号被夹没前未雨绸缪 😭',
@@ -96,11 +97,14 @@ export const ProjectList: Project[] = [
   {
     name: 'react-router-cossui',
     description: 'React Router v8 + coss-ui + Tailwind v4 的脚手架模板',
-    url: `${githubHost}/reacr-router-cossui`,
+    url: `${githubHost}/react-router-cossui`,
   },
 ]
 
-export type BannerProject = Project & { banner: string }
+/** 构建期校验，数据结构错误直接让构建失败而不是悄悄上线 */
+export const ProjectList: Project[] = z.array(projectSchema).parse(projects)
 
-export const BannerProjects = ProjectList.filter((p): p is BannerProject => Boolean(p.banner))
-export const OtherProjects = ProjectList.filter(p => !p.banner)
+export const BannerProjects = ProjectList.filter(
+  (project): project is BannerProject => project.banner !== undefined,
+)
+export const OtherProjects = ProjectList.filter(project => project.banner === undefined)
