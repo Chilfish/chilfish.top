@@ -1,21 +1,20 @@
 ---
 import type { PostSchema } from '~/content.config'
 import type { Post, PrevNext } from '~/types'
-import Alert from '@cp/common/Alert.astro'
 import BackToTop from '@cp/common/BackToTop.astro'
 import Image from '@cp/common/Image.astro'
-import ImagePreview from '@cp/common/ImagePreview.vue'
 import PagesNav from '@cp/common/PagesNav.astro'
 import AdjacentPosts from '@cp/post/AdjacentPosts.astro'
-import Comments from '@cp/post/Comments.vue'
+import ImageLightbox from '@cp/post/ImageLightbox.astro'
 import PostMeta from '@cp/post/PostMeta.astro'
 import PostTags from '@cp/post/PostTags.astro'
-import TableOfContent from '@cp/post/TableOfContent.vue'
+import TableOfContent from '@cp/post/TableOfContent'
+import { Alert } from '@cp/ui/alert'
 
 import { render } from 'astro:content'
 import { formatDate, MONTH } from '~/utils/date'
 import Layout from './Layout.astro'
-import '@assets/post-details.scss'
+import '~/styles/prose.css'
 
 interface Props {
   post: Post
@@ -68,8 +67,7 @@ const frontmatter = remarkPluginFrontmatter as PostSchema
     />
 
     <main
-      class="w-full"
-      uno-md="mx-10 w-19/30"
+      class="w-full md:mx-10 md:w-[63.33%]"
     >
       <article>
         <PostMeta
@@ -81,8 +79,8 @@ const frontmatter = remarkPluginFrontmatter as PostSchema
 
         { Date.now() - date.valueOf() > 4 * MONTH && !tags.includes('diary') && (
           <Alert
-            type="warning"
-            class="mt-4"
+            variant="warning"
+            className="mt-4"
           >
             本文发布于 {formatDate(date)}，内容可能已过时。
           </Alert>
@@ -94,7 +92,7 @@ const frontmatter = remarkPluginFrontmatter as PostSchema
             alt={title}
             width={1200}
             height={630}
-            class="h-64 w-full rounded-lg object-cover object-top-center transition-height sm:h-96"
+            class="h-64 w-full rounded-lg object-cover object-[top_center] transition-[height] sm:h-96"
           />
         )}
 
@@ -110,7 +108,8 @@ const frontmatter = remarkPluginFrontmatter as PostSchema
         prev={prev}
         next={next}
       />
-      <Comments client:load />
+
+      <div class="giscus mt-12"></div>
     </main>
 
     { headings.length > 0 && (
@@ -122,9 +121,57 @@ const frontmatter = remarkPluginFrontmatter as PostSchema
     )}
   </section>
 
-  <ImagePreview client:only="vue" />
+  <ImageLightbox />
   <BackToTop />
 </Layout>
+
+<script is:inline>
+function loadGiscus() {
+  const container = document.querySelector('.giscus')
+  if (!container)
+    return
+
+  container.innerHTML = ''
+  const theme = document.documentElement.classList.contains('dark')
+    ? 'dark'
+    : 'light'
+  const script = document.createElement('script')
+  script.src = 'https://giscus.app/client.js'
+  script.async = true
+  script.crossOrigin = 'anonymous'
+
+  const attrs = {
+    'data-repo': 'chilfish/chilfish.top',
+    'data-repo-id': 'R_kgDOJInwOA',
+    'data-category': 'General',
+    'data-category-id': 'DIC_kwDOJInwOM4CdAZu',
+    'data-mapping': 'title',
+    'data-strict': '0',
+    'data-reactions-enabled': '1',
+    'data-emit-metadata': '0',
+    'data-input-position': 'top',
+    'data-loading': 'lazy',
+    'data-theme': theme,
+  }
+
+  Object.entries(attrs).forEach(([key, value]) => script.setAttribute(key, value))
+  container.appendChild(script)
+}
+
+document.addEventListener('astro:page-load', loadGiscus)
+
+window.addEventListener('theme-change', (event) => {
+  const iframe = document.querySelector('iframe.giscus-frame')
+  iframe?.contentWindow?.postMessage(
+    {
+      giscus: {
+        setConfig: { theme: event.detail },
+      },
+    },
+    'https://giscus.app',
+  )
+})
+</script>
 
 <style is:inline>
 .form-control.input-contrast.gsc-comment-box-textarea {

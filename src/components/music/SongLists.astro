@@ -1,5 +1,6 @@
 ---
 import type { NCMType } from '~/types'
+import { Empty, EmptyDescription, EmptyTitle } from '@cp/ui/empty'
 import { Heart } from '@lucide/astro'
 import { musicLikes, musicRank } from '~/utils'
 import Image from '../common/Image.astro'
@@ -12,7 +13,9 @@ type Props = {
 const { type } = Astro.props
 
 let pic = '/placeholder.webp'
-const records = type === 'weekly' ? await musicRank() : await musicLikes()
+const records = type === 'weekly'
+? await musicRank()
+: await musicLikes()
 
 if (records.length > 0)
   pic = records[0]?.al.picUrl
@@ -29,26 +32,33 @@ if (records.length > 0)
         class="h-24 w-24 rounded-md"
       />
       <div
-        class="absolute top-0 h-full w-full rounded-md bg-[#24242480]"
+        class="absolute top-0 h-full w-full rounded-md bg-black/30"
       >
-        <Heart class="h-full w-full text-light" />
+        <Heart class="h-full w-full text-white" />
       </div>
     </div>
-    <p class="text-7 font-bold">
-      { type === 'weekly' ? '听歌周榜' : '最近红心' }
+    <p class="text-2xl font-bold">
+      { type === 'weekly'
+? '听歌周榜'
+: '最近红心' }
     </p>
   </header>
 
-  <div
-    class="flex flex-col gap-2"
-  >
-    { records.length > 0
-      ? records.map((record, idx) => (
-        <Songs
-          record={record}
-          idx={idx + 1}
-        />
-      ))
-      : (<p>暂无数据</p>)}
-  </div>
+  { records.length > 0
+    ? (
+      <div class="flex w-full flex-col items-center gap-2">
+        { records.map((record, idx) => (
+          <Songs
+            record={record}
+            idx={idx + 1}
+          />
+        )) }
+      </div>
+    )
+    : (
+      <Empty>
+        <EmptyTitle>暂无数据</EmptyTitle>
+        <EmptyDescription>网易云接口暂时不可用，稍后再来看看。</EmptyDescription>
+      </Empty>
+    ) }
 </section>

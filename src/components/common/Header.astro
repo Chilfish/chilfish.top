@@ -7,9 +7,7 @@ import Image from './Image.astro'
 ---
 
 <header
-  class="sticky top-0 z-100 mb-6 h-14 flex items-center justify-between px-4 trans-all"
-  uno-bg="light-1 dark:dark"
-  uno-lg="px-80"
+  class="sticky top-0 z-[100] mb-6 h-14 flex items-center justify-between border-b border-border bg-background/80 px-4 backdrop-blur-md trans-all lg:px-80"
 >
   <a
     href="/"
@@ -23,20 +21,17 @@ import Image from './Image.astro'
       width={32}
     />
     <h1
-      uno-bg="gradient-to-r clip-text"
-      uno-from="blue-400 dark:blue-500"
-      uno-to="purple-500 dark:purple-600"
-      class="text-xl text-transparent!"
+      class="bg-linear-to-r from-blue-400 to-purple-500 bg-clip-text text-xl text-transparent dark:from-blue-500 dark:to-purple-600"
     >
       Chilfish
     </h1>
   </a>
 
   <nav
-    class="w-full text-4"
+    class="w-full text-base"
   >
     <ul
-      class="ml-auto w-fit center gap-2"
+      class="ml-auto w-fit center gap-2 [&_a:hover]:text-primary"
     >
       <a href="/music" title="Music"> <Music class="icon" /> </a>
       <a href="/sponsors" title="Sponsors"> <Heart class="icon" /> </a>
@@ -53,9 +48,3 @@ import Image from './Image.astro'
     </ul>
   </nav>
 </header>
-
-<style>
-nav>ul a {
-  @apply: hover:text-primary;
-}
-</style>

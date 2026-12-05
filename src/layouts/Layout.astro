@@ -3,6 +3,7 @@ import type { MainProps } from '~/types'
 import Footer from '@cp/common/Footer.astro'
 import Head from '@cp/common/Head.astro'
 import Header from '@cp/common/Header.astro'
+import '~/styles/global.css'
 
 type Props = MainProps
 
@@ -21,43 +22,54 @@ const {
     class:list={[className]}
     transition:animate="fade"
   >
+    <div
+      id="progress"
+      class="pointer-events-none fixed inset-x-0 top-0 z-[200] h-0.5 origin-left scale-x-0 bg-primary opacity-0 transition-[transform,opacity] duration-300 ease-out"
+    />
     <Header transition:persist />
     <slot />
     <Footer transition:persist />
   </body>
 </html>
 
-<style is:global lang="scss">
-@use '@assets/main.scss';
-@use '@assets/NProgress.scss';
-</style>
-
 <script is:inline>
-NProgress.configure({
-  showSpinner: false,
-})
+const bar = document.getElementById('progress')
 
 document.addEventListener('astro:before-preparation', () => {
-  NProgress.start()
+  if (!bar)
+    return
+  bar.style.transition = 'none'
+  bar.style.transform = 'scaleX(0.1)'
+  bar.style.opacity = '1'
+  requestAnimationFrame(() => {
+    bar.style.transition = 'transform 1.4s ease-out, opacity 300ms ease-out'
+    bar.style.transform = 'scaleX(0.85)'
+  })
 })
+
 document.addEventListener('astro:after-preparation', () => {
-  NProgress.done()
+  if (!bar)
+    return
+  bar.style.transition = 'transform 200ms ease-out, opacity 200ms ease-out'
+  bar.style.transform = 'scaleX(1)'
+  bar.style.opacity = '0'
+  setTimeout(() => {
+    bar.style.transition = 'none'
+    bar.style.transform = 'scaleX(0)'
+  }, 220)
 })
 
 function setDarkMode(document) {
-  let theme = localStorage.getItem('theme') || 'light'
-  if (theme === 'light' || theme === 'auto')
-    theme = 'light'
-
+  const theme = localStorage.getItem('theme') === 'dark'
+    ? 'dark'
+    : 'light'
+  document.documentElement.classList.remove('light', 'dark')
   document.documentElement.classList.add(theme)
-  window.__theme = theme
-  localStorage.setItem('theme', theme)
 }
 
 setDarkMode(document)
 
 document.addEventListener('astro:before-swap', (ev) => {
-  // Pass the incoming document to set the theme on it
   setDarkMode(ev.newDocument)
 })
 </script>

@@ -3,21 +3,31 @@ import { Moon, Sun } from '@lucide/astro'
 ---
 
 <button
-  class="dark-toggle hover:text-primary"
+  class="dark-toggle rounded-full p-2 center text-foreground transition-colors hover:text-primary"
+  type="button"
+  aria-label="切换暗色模式"
 >
   <Moon class="icon dark:hidden" />
   <Sun class="icon hidden dark:block" />
 </button>
 
-<script>
+<script is:inline>
 function toggleDark() {
-  const toggle = useToggle(isDark)
-  const btn = document.querySelector('.dark-toggle')! as HTMLButtonElement
+  const btn = document.querySelector('.dark-toggle')
+  if (!btn)
+    return
 
-  btn.onclick = () => toggle()
+  btn.onclick = () => {
+    const root = document.documentElement
+    const next = root.classList.contains('dark')
+      ? 'light'
+      : 'dark'
+    root.classList.remove('light', 'dark')
+    root.classList.add(next)
+    localStorage.setItem('theme', next)
+    window.dispatchEvent(new CustomEvent('theme-change', { detail: next }))
+  }
 }
 
-document.addEventListener('astro:page-load', () => {
-  toggleDark()
-})
+document.addEventListener('astro:page-load', toggleDark)
 </script>

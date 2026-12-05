@@ -20,7 +20,9 @@ const {
 
 const desc = description || 'Chilfish\'s personal website, built with Astro & ❤️'
 const image = cover || `${host}/avatar.webp`
-const title = _title ? `${_title} | Chilfish` : 'Chilfish'
+const title = _title
+? `${_title} | Chilfish`
+: 'Chilfish'
 const keywords = _keywords ?? tags?.join(', ') ?? 'blog'
 
 /** 无 date 的页面（列表 / 标签 / 归档等）不输出 article 元信息，避免 Invalid Date */
@@ -29,7 +31,9 @@ function toIsoDate(value?: Date | string) {
     return undefined
 
   const parsed = new Date(value)
-  return Number.isNaN(parsed.getTime()) ? undefined : parsed.toISOString()
+  return Number.isNaN(parsed.getTime())
+? undefined
+: parsed.toISOString()
 }
 
 const publishedTime = toIsoDate(date)
@@ -97,7 +101,6 @@ const publishedTime = toIsoDate(date)
     }}
   />
 
-  <script is:inline src="https://unpkg.com/nprogress@0.2.0/nprogress.js"></script>
   <ClientRouter />
   <title>{title}</title>
 </head>

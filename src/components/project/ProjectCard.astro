@@ -2,6 +2,7 @@
 import type { BannerProject } from '~/constant'
 import BrandIcon from '@cp/common/BrandIcon.astro'
 import Image from '@cp/common/Image.astro'
+import { Card } from '@cp/ui/card'
 import { siGithub } from 'simple-icons'
 
 interface Props {
@@ -12,9 +13,7 @@ const { project } = Astro.props
 const hasRepoLink = project.repo && project.repo !== project.url
 ---
 
-<div
-  class="group relative flex flex-col overflow-hidden rounded-md bg-hover bg-light trans-all dark:bg-dark-6"
->
+<Card className="group relative overflow-hidden trans-all bg-hover">
   <div class="h-42 w-full shrink-0 overflow-hidden sm:h-48">
     <Image
       src={project.banner}
@@ -22,8 +21,7 @@ const hasRepoLink = project.repo && project.repo !== project.url
       width={450}
       height={260}
       lazy={false}
-      class="h-full w-full trans-all group-hover:scale-105"
-      uno-object="cover top-center"
+      class="h-full w-full object-cover object-[top_center] trans-all group-hover:scale-105"
     />
   </div>
 
@@ -38,12 +36,12 @@ const hasRepoLink = project.repo && project.repo !== project.url
           aria-label={`${project.name} 源码`}
           class="relative z-1 ml-auto shrink-0"
         >
-          <BrandIcon icon={siGithub} class="icon text-3 hover:text-primary" />
+          <BrandIcon icon={siGithub} class="icon text-muted-foreground hover:text-primary" />
         </a>
       ) }
     </div>
 
-    <p class="m-0 text-3 text-sm">{ project.description }</p>
+    <p class="m-0 text-sm text-muted-foreground">{ project.description }</p>
   </div>
 
   <a
@@ -51,21 +49,6 @@ const hasRepoLink = project.repo && project.repo !== project.url
     target="_blank"
     rel="noopener noreferrer"
     aria-label={`打开 ${project.name}`}
-    class="card-overlay absolute inset-0 z-0"
+    class="card-overlay z-0 rounded-2xl focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
   />
-</div>
-
-<style>
-a:focus-visible {
-  outline-width: 2px;
-  outline-style: solid;
-  outline-offset: 2px;
-  border-radius: 4px;
-  @apply: outline-primary;
-}
-
-.card-overlay:focus-visible {
-  outline-offset: -2px;
-  border-radius: 6px;
-}
-</style>
+</Card>

@@ -16,21 +16,20 @@ const { posts } = Astro.props
 >
   { posts.map(({ data: post, id: slug }) => (
     <a
-      class="post"
-      uno-bg="light-3 dark:dark-3"
+      class="group w-full min-h-28 flex items-center justify-between rounded-md bg-card shadow-sm transition-colors hover:bg-accent"
       href={`/posts/${slug.split('/').reverse()[0]}/`}
     >
-      <div class="post-content p-3">
-        <h2 class="text-4 font-bold">
+      <div class="p-3 w-full min-h-28 flex flex-col justify-between">
+        <h2 class="text-base font-bold group-hover:underline">
           { post.title }
         </h2>
 
-        <p uno-text="3 truncate">
+        <p class="truncate text-xs text-muted-foreground">
           {post.description}
         </p>
 
-        <div class="meta flex items-center gap-2 pt-2 text-3">
-          <div>
+        <div class="meta flex items-center gap-2 pt-2 text-xs">
+          <div class="icon-box">
             <Calendar class="icon" />
             <time>
               { formatDate(post.date) }
@@ -43,36 +42,9 @@ const { posts } = Astro.props
         <Image
           src={post.cover}
           alt="封面图"
-          class="ml-3 h-28 w-62 rounded-r-md object-cover object-center-top"
+          class="ml-3 h-28 w-[15.5rem] rounded-r-md object-cover object-[center_top]"
         />
       )}
     </a>
   ))}
 </ul>
-
-<style>
-.post:hover h2 {
-  text-decoration: underline;
-}
-
-.post {
-  width: 100%;
-  min-height: 7rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  @apply: rounded-md shadow;
-}
-
-.post-content {
-   width: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  min-height: 7rem;
-}
-
-.meta > div {
-  @apply: icon-box;
-}
-</style>

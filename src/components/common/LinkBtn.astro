@@ -17,13 +17,13 @@ const {
   target = '_self',
 } = Astro.props
 
-const dashedClass = dashed ? 'border border-dashed border-gray' : null
+const dashedClass = dashed ? 'border border-dashed border-border' : null
 const typeClass = (() => {
   switch (type) {
     case 'default':
-      return 'bg-primary text-white'
+      return 'bg-primary text-primary-foreground'
     case 'outline':
-      return 'bg-transparent text-primary border border-primary'
+      return 'border border-primary bg-transparent text-primary'
     case 'text':
       return 'bg-transparent text-primary'
   }
@@ -37,6 +37,7 @@ const rel = noRef ? 'noopener noreferrer nofollow' : null
   rel={rel}
   target={target}
   class:list={[
+    'w-fit rounded-lg px-4 py-2 text-center transition-colors',
     className,
     dashedClass,
     typeClass,
@@ -44,14 +45,3 @@ const rel = noRef ? 'noopener noreferrer nofollow' : null
 >
   <slot />
 </a>
-
-<style>
-a {
-  text-align: center;
-  padding: 0.5rem 1rem;
-  border-radius: 8px;
-  width: fit-content;
-
-  @apply: transition-color;
-}
-</style>

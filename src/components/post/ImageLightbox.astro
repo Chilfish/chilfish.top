@@ -1,0 +1,44 @@
+<dialog
+  id="image-lightbox"
+  class="m-auto max-h-[92vh] max-w-[92vw] rounded-xl border border-border bg-transparent p-0 backdrop:bg-black/80"
+>
+  <button
+    type="button"
+    data-lightbox-close
+    aria-label="关闭预览"
+    class="absolute right-2 top-2 z-10 rounded-full bg-black/50 p-2 text-white hover:bg-black/70"
+  >
+    ✕
+  </button>
+  <img class="max-h-[92vh] max-w-[92vw] rounded-xl object-contain" alt="" />
+</dialog>
+
+<script is:inline>
+function setupLightbox() {
+  const dialog = document.getElementById('image-lightbox')
+  const preview = dialog?.querySelector('img')
+  if (!dialog || !preview)
+    return
+
+  document.querySelectorAll('article figure img').forEach((el) => {
+    el.style.cursor = 'zoom-in'
+    el.onclick = () => {
+      preview.src = el.currentSrc || el.src
+      preview.alt = el.alt || ''
+      dialog.showModal()
+      document.documentElement.style.overflow = 'hidden'
+    }
+  })
+
+  dialog.querySelector('[data-lightbox-close]').onclick = () => dialog.close()
+  dialog.onclick = (event) => {
+    if (event.target === dialog)
+      dialog.close()
+  }
+  dialog.onclose = () => {
+    document.documentElement.style.overflow = ''
+  }
+}
+
+document.addEventListener('astro:page-load', setupLightbox)
+</script>

@@ -26,11 +26,15 @@ export const getStaticPaths = (async () => {
         post,
         prev: {
           title: prevP?.data.title,
-          link: prevP ? `/posts/${prevP.id.split('/').reverse()[0]}/` : undefined,
+          link: prevP
+? `/posts/${prevP.id.split('/').reverse()[0]}/`
+: undefined,
         },
         next: {
           title: nextP?.data.title,
-          link: nextP ? `/posts/${nextP.id.split('/').reverse()[0]}/` : undefined,
+          link: nextP
+? `/posts/${nextP.id.split('/').reverse()[0]}/`
+: undefined,
         },
       },
       params: {

@@ -11,13 +11,13 @@ type Props = {
 const { title, href, aclass } = Astro.props
 ---
 
-<h2 class={`mt-8 flex items-center text-2xl font-bold ${aclass}`}>
+<h2 class={`mt-8 flex items-center text-2xl font-bold ${aclass ?? ''}`}>
   <span>{title}</span>
   <a
     href={href}
     target={linkTarget(href)}
-    class="ml-auto inline-block"
-    uno-text="gray hover:light"
+    class="ml-auto inline-block text-muted-foreground transition-colors hover:text-foreground"
+    aria-label={title}
   >
     <ArrowUpRight class="h-8 w-8" />
   </a>

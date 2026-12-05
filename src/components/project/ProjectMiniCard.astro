@@ -1,6 +1,7 @@
 ---
 import type { Project } from '~/constant'
 import BrandIcon from '@cp/common/BrandIcon.astro'
+import { Card } from '@cp/ui/card'
 import { ArrowUpRight } from '@lucide/astro'
 import { siGithub } from 'simple-icons'
 
@@ -12,9 +13,7 @@ const { project } = Astro.props
 const hasRepoLink = project.repo && project.repo !== project.url
 ---
 
-<div
-  class="group relative flex flex-col gap-1.5 rounded-md bg-hover bg-light p-4 trans-all dark:bg-dark-6"
->
+<Card className="group relative gap-1.5 p-4 trans-all bg-hover">
   <div class="flex items-center gap-2">
     <span class="truncate font-medium">{ project.name }</span>
     <span class="ml-auto flex shrink-0 items-center gap-2">
@@ -28,17 +27,17 @@ const hasRepoLink = project.repo && project.repo !== project.url
         >
           <BrandIcon
             icon={siGithub}
-            class="icon text-gray-6 dark:text-gray hover:text-primary"
+            class="icon text-muted-foreground hover:text-primary"
           />
         </a>
       ) }
       <ArrowUpRight
-        class="icon text-gray-6 dark:text-gray group-hover:text-primary"
+        class="icon text-muted-foreground group-hover:text-primary"
       />
     </span>
   </div>
 
-  <p class="line-clamp-2 m-0 text-sm text-gray-6 dark:text-gray">
+  <p class="line-clamp-2 m-0 text-sm text-muted-foreground">
     { project.description }
   </p>
 
@@ -47,21 +46,6 @@ const hasRepoLink = project.repo && project.repo !== project.url
     target="_blank"
     rel="noopener noreferrer"
     aria-label={`打开 ${project.name}`}
-    class="card-overlay absolute inset-0 z-0"
+    class="card-overlay z-0 rounded-2xl focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
   />
-</div>
-
-<style>
-a:focus-visible {
-  outline-width: 2px;
-  outline-style: solid;
-  outline-offset: 2px;
-  border-radius: 6px;
-  @apply: outline-primary;
-}
-
-.card-overlay:focus-visible {
-  outline-offset: -2px;
-  border-radius: 6px;
-}
-</style>
+</Card>

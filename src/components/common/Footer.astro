@@ -4,10 +4,10 @@ const isInPost = url.pathname.startsWith('/posts/')
 ---
 
 <footer
-  class="mt-auto center-col gap-2 py-4 text-3 text-gray-5"
+  class="mt-auto center-col gap-2 py-4 text-xs text-muted-foreground"
 >
   {isInPost && (
-    <p>
+    <p class="px-4 text-center">
       如未另行说明，那么
       <a
         href={url}
@@ -25,7 +25,8 @@ const isInPost = url.pathname.startsWith('/posts/')
       获得了许可
     </p>
   )}
-  <p>Copyright © 2023-{ new Date().getFullYear() }
+  <p>
+    Copyright © 2023-{ new Date().getFullYear() }
     <a
       href="https://github.com/Chilfish"
       target="_blank"
