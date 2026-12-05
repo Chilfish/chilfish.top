@@ -31,3 +31,4 @@ auto-imports.d.ts
 .commandcode/settings.json
 temp/scratch/
 .vercel/output/
+temp/

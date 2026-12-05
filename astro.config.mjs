@@ -1,12 +1,13 @@
 import { fileURLToPath } from 'node:url'
 import cloudflare from '@astrojs/cloudflare'
+import { cacheCloudflare } from '@astrojs/cloudflare/cache'
 import { satteri } from '@astrojs/markdown-satteri'
 import node from '@astrojs/node'
 import react from '@astrojs/react'
 import sitemap from '@astrojs/sitemap'
+import { transformerNotationDiff, transformerNotationErrorLevel, transformerNotationFocus, transformerNotationHighlight } from '@shikijs/transformers'
 import tailwindcss from '@tailwindcss/vite'
-import expressiveCode from 'astro-expressive-code'
-import { defineConfig, envField } from 'astro/config'
+import { defineConfig, envField, memoryCache } from 'astro/config'
 import { host, imgHost } from './src/constant/config'
 import { hastPlugins, mdastPlugins } from './src/plugins'
 
@@ -16,6 +17,15 @@ const isNode = process.env.IS_NODE === 'TRUE'
 const adapter = isNode
   ? node({ mode: 'standalone' })
   : cloudflare()
+
+// 路由缓存提供者必须与平台一致：Cloudflare 走边缘 CDN 缓存，node 用进程内内存
+const cache = isNode
+  ? {
+      provider: memoryCache(),
+    }
+  : {
+      provider: cacheCloudflare(),
+    }
 
 const {
   NCM_API = '',
@@ -28,23 +38,21 @@ export default defineConfig({
   // SSR mode
   output: 'server',
   adapter,
+  cache,
+  // 预渲染产物 URL 冲突由警告升级为构建失败
+  prerenderConflictBehavior: 'error',
+  // 缓存策略集中声明，取代路由内手写 Cache-Control 响应头
+  routeRules: {
+    // 外部接口数据，按天缓存并在过期后后台回源
+    '/music': { maxAge: 86400, swr: 3600 },
+    // RSS 内容随构建更新，长缓存即可
+    '/feed': { maxAge: 86400, swr: 3600 },
+  },
   // 全站未使用 sessions，关闭以避免 Cloudflare 额外 provision KV
   session: false,
   integrations: [
     react(),
     sitemap(),
-    expressiveCode({
-      themes: ['vitesse-dark'],
-      themeCssSelector: theme => `html.${theme.type}`,
-      useThemedScrollbars: false,
-      useThemedSelectionColors: false,
-      styleOverrides: {
-        borderRadius: '0.625rem',
-        frames: {
-          editorActiveTabIndicatorTopColor: 'transparent',
-        },
-      },
-    }),
   ],
   markdown: {
     processor: satteri({
@@ -52,6 +60,23 @@ export default defineConfig({
       hastPlugins,
       features: { rawHtml: true },
     }),
+    // Astro 内置 Shiki：双主题输出 --shiki-dark 变量，由 .dark 类切换
+    syntaxHighlight: {
+      type: 'shiki',
+    },
+    shikiConfig: {
+      themes: {
+        light: 'vitesse-light',
+        dark: 'vitesse-dark',
+      },
+      defaultColor: 'light',
+      transformers: [
+        transformerNotationDiff(),
+        transformerNotationHighlight(),
+        transformerNotationFocus(),
+        transformerNotationErrorLevel(),
+      ],
+    },
   },
   prefetch: true,
   image: {
