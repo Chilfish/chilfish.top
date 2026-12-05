@@ -2,9 +2,8 @@ import type { MarkdownLayoutProps, Page } from 'astro'
 import type { CollectionEntry } from 'astro:content'
 import type { PostSchema } from '~/content.config'
 
-export * from './music'
-
-export * from '~/content.config'
+export type { NCMType, Song, SongRecord } from './music'
+export type { PostSchema } from '~/content.config'
 
 export type ContentType = 'blog' | 'note'
 
@@ -16,11 +15,11 @@ export interface PrevNext {
   link?: string
 }
 
-export interface props extends Partial<PostSchema> {
+export interface PostProps extends Partial<PostSchema> {
   title: string
   class?: string
 }
 
-export interface MainProps extends props {
-  frontmatter?: MarkdownLayoutProps<props>['frontmatter']
+export interface MainProps extends PostProps {
+  frontmatter?: MarkdownLayoutProps<PostProps>['frontmatter']
 }

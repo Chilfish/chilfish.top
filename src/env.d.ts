@@ -1,13 +1,4 @@
 /// <reference path="../.astro/types.d.ts" />
 /// <reference types="astro/client" />
 
-interface ImportMetaEnv {
-  readonly GITHUB_TOKEN: string
-  readonly NCM_UID: number
-  readonly NCM_API: string
-  readonly RESUME_INFO: string
-}
-
-interface ImportMeta {
-  readonly env: ImportMetaEnv
-}
+// 环境变量类型由 astro.config.mjs 的 env.schema 生成，见 astro:env/server
