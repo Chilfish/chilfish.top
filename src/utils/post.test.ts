@@ -1,6 +1,6 @@
 import type { Post } from '~/types'
 import { describe, expect, it } from 'vitest'
-import { filterTags, getPostsByTag, sortPostsByDate } from './post'
+import { countTags, filterTags, getPostsByTag, postHref, postSlug, sortPostsByDate } from './post'
 
 function makePost(id: string, data: Partial<Post['data']> = {}): Post {
   return {
@@ -93,5 +93,50 @@ describe('filterTags', () => {
     ]
 
     expect(filterTags(posts)).toEqual(['astro', 'blog', 'blog'])
+  })
+})
+
+describe('postSlug', () => {
+  it('nestedId_returnsLastSegment', () => {
+    expect(postSlug('dev-log/weibo-archiver')).toBe('weibo-archiver')
+  })
+
+  it('flatId_returnsIdUnchanged', () => {
+    expect(postSlug('algo')).toBe('algo')
+  })
+})
+
+describe('postHref', () => {
+  it('nestedId_buildsPostsRoute', () => {
+    expect(postHref('dev-log/weibo-archiver')).toBe('/posts/weibo-archiver/')
+  })
+})
+
+describe('countTags', () => {
+  it('countsDescThenAlphabetical', () => {
+    const posts = [
+      makePost('a', {
+        tags: ['ts', 'astro'],
+      }),
+      makePost('b', {
+        tags: ['ts'],
+      }),
+      makePost('c', {
+        tags: ['astro'],
+      }),
+      makePost('d', {
+        tags: ['blog'],
+      }),
+    ]
+
+    expect(countTags(posts)).toEqual([
+      ['astro', 2],
+      ['ts', 2],
+      ['blog', 1],
+    ])
+  })
+
+  it('emptyPosts_returnsEmptyArray', () => {
+    expect(countTags([])).toEqual([])
   })
 })

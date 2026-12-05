@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatDate, formatMonthDay } from './date'
+import { formatDate, formatDateTime, formatMonthDay } from './date'
 
 describe('formatDate', () => {
   it('dateInput_returnsZeroPaddedZhCnDate', () => {
@@ -15,5 +15,15 @@ describe('formatDate', () => {
 describe('formatMonthDay', () => {
   it('dateInput_omitsYear', () => {
     expect(formatMonthDay(new Date(2024, 11, 31))).toBe('12/31')
+  })
+})
+
+describe('formatDateTime', () => {
+  it('isoString_rendersDateAndTimeWithoutRawT', () => {
+    const text = formatDateTime('2024-01-14T10:07')
+
+    expect(text).toContain('2024')
+    expect(text).toContain('10:07')
+    expect(text).not.toContain('T')
   })
 })
