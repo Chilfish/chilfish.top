@@ -1,20 +1,14 @@
 import { fileURLToPath } from 'node:url'
 import { unified } from '@astrojs/markdown-remark'
-import mdx from '@astrojs/mdx'
 import node from '@astrojs/node'
+import react from '@astrojs/react'
 import sitemap from '@astrojs/sitemap'
-// import cloudflare from '@astrojs/cloudflare'
 import vercel from '@astrojs/vercel'
-import vue from '@astrojs/vue'
-import AutoImportAstro from 'astro-auto-import'
+import tailwindcss from '@tailwindcss/vite'
 import expressiveCode from 'astro-expressive-code'
 import { defineConfig, envField } from 'astro/config'
-import UnoCSS from 'unocss/astro'
-import AutoImport from 'unplugin-auto-import/astro'
 import { host, imgHost } from './src/constant/config'
 import { rehypePlugins, remarkPlugins } from './src/plugins'
-
-const cp = name => `./src/components/common/${name}.astro`
 
 const isNode = process.env.IS_NODE === 'TRUE'
 
@@ -32,33 +26,22 @@ export default defineConfig({
     ? node({ mode: 'standalone' })
     : vercel({}),
   integrations: [
-    vue({
-      jsx: true,
-    }),
+    react(),
     sitemap(),
-    AutoImport({
-      dts: 'src/types/auto-imports.d.ts',
-      imports: ['vue', '@vueuse/core'],
-      dirs: ['src/utils'],
-    }),
-    AutoImportAstro({
-      imports: [cp('Alert')],
-    }),
     expressiveCode({
       themes: ['vitesse-dark'],
       themeCssSelector: theme => `html.${theme.type}`,
       useThemedScrollbars: false,
       useThemedSelectionColors: false,
-    }),
-    mdx(),
-    UnoCSS({
-      injectReset: true,
+      styleOverrides: {
+        borderRadius: '0.625rem',
+        frames: {
+          editorActiveTabIndicatorTopColor: 'transparent',
+        },
+      },
     }),
   ],
   markdown: {
-    shikiConfig: {
-      theme: 'vitesse-dark',
-    },
     processor: unified({
       remarkPlugins,
       rehypePlugins,
@@ -66,24 +49,20 @@ export default defineConfig({
   },
   prefetch: true,
   image: {
-    domains: [imgHost.replace(/https?:\/\//, '')],
+    domains: [
+      imgHost.replace(/https?:\/\//, ''),
+    ],
   },
   vite: {
+    plugins: [
+      tailwindcss(),
+    ],
     resolve: {
       alias: {
+        '~': fileURLToPath(new URL('./src', import.meta.url)),
         '@assets': fileURLToPath(new URL('./src/assets', import.meta.url)),
         '@cp': fileURLToPath(new URL('./src/components', import.meta.url)),
         '@layouts': fileURLToPath(new URL('./src/layouts', import.meta.url)),
-      },
-    },
-    ssr: {
-      external: ['node:buffer', 'node:fs', 'node:path', 'node:stream', 'node:url'],
-    },
-    css: {
-      preprocessorOptions: {
-        scss: {
-          api: 'modern-compiler',
-        },
       },
     },
   },
