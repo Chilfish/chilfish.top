@@ -38,12 +38,13 @@ chilfish.top/
 │   ├── content/            # 内容集合（blog/、note/，Markdown）
 │   ├── pages/              # 页面路由（Astro 静态生成）
 │   ├── layouts/            # 布局（Layout / PostDetails / BlogListLayout）
-│   ├── components/         # common/、post/、music/（.astro + .vue island）
+│   ├── components/         # common/、post/、music/、ui/（.astro + .tsx island）
+│   ├── lib/                # cn() 类名合并
 │   ├── plugins/            # Markdown 解析/增强管线
-│   ├── utils/              # 工具函数（post / date / feed / fetchMusic / useDark）
+│   ├── utils/              # 工具函数（post / date / fetchMusic）
 │   ├── constant/           # 站点配置 / 重定向 / 技术栈
-│   ├── types/              # 类型 + auto-imports 声明
-│   └── assets/             # *.scss 样式
+│   ├── styles/             # global.css（token）+ prose.css
+│   └── types/              # 类型声明
 ├── docs/                   # 项目文档（Float 结构）
 │   ├── planning/           #   架构 / 任务清单
 │   ├── engineering/        #   工程规范
@@ -106,7 +107,7 @@ docs: adopt Float documentation structure
 
 ### ESLint
 
-项目使用 `@antfu/eslint-config` + `eslint-plugin-astro`，运行：
+项目使用 `@antfu/eslint-config` + React / Astro 插件，运行：
 
 ```bash
 bun run lint
@@ -114,8 +115,8 @@ bun run lint
 
 ## 样式规则
 
-- **优先 UnoCSS 工具类**；全局/页面样式用 `src/assets/*.scss`
-- **禁止硬编码颜色**：复用 SCSS 变量 / UnoCSS 主题色板
+- **优先 Tailwind v4 工具类**；全局 token 在 `src/styles/global.css`，文章排版在 `src/styles/prose.css`
+- **禁止硬编码颜色**：复用语义 token（`bg-background`、`text-muted-foreground` 等）
 - **Dark Mode 一等公民**：所有组件必须兼容浅色/深色主题
 - **移动端优先**：用 `sm:`/`md:`/`lg:` 增强
 

@@ -4,24 +4,25 @@
 
 ## 意图 → 文件映射
 
-| 任务意图                   | 关键文件                                                                               | 操作类型                    |
-| -------------------------- | -------------------------------------------------------------------------------------- | --------------------------- |
-| 添加博客文章               | `src/content/blog/**/*.md`（含 `dev-log/`、`diary/`、`tips/`）                         | 写 Markdown + frontmatter   |
-| 添加笔记                   | `src/content/note/**/*.md`                                                             | 写 Markdown + frontmatter   |
-| 修改内容 schema            | `src/content.config.ts` + `src/constant/zodTypes.ts`                                   | 改 z 定义（blog/note 共用） |
-| 添加页面                   | `src/pages/*.astro`；分类/分页见 `[type]/[...page].astro`；文章见 `posts/[slug].astro` | 新建/改 Astro 页面          |
-| 添加重定向                 | `src/constant/redirects.ts` + `src/pages/[...all].ts`                                  | 改重定向映射                |
-| 修改全局布局               | `src/layouts/Layout.astro` + `src/components/common/Header.astro` / `Footer.astro`     | 改布局/组件                 |
-| 修改文章详情/列表          | `src/layouts/PostDetails.astro` + `src/components/post/`                               | 改布局/组件                 |
-| 修改交互组件（Vue island） | `src/components/**/*.vue`（Comments / TableOfContent / ImagePreview）                  | 改 Vue 组件                 |
-| 修改样式/主题              | `src/assets/*.scss` + `uno.config.ts`                                                  | CSS / UnoCSS 规则           |
-| 修改内容解析管线           | `src/plugins/`（markdownParse、rehype-image、rehype-link）                             | 改插件                      |
-| 修改订阅端点               | `src/pages/feed.ts`（`@astrojs/rss` + `markdownCompiler`）                             | 改路由                      |
-| 修改渲染模式               | 页面 `export const prerender` + `astro.config.mjs`                                     | 静态 / 按需渲染             |
-| 修改工具函数               | `src/utils/`（post、date、fetchMusic、useDark）                                        | 改工具                      |
-| 修改站点元信息/SEO         | `src/constant/config.ts` + `src/components/common/Head.astro`                          | 改配置/组件                 |
-| 修改音乐页面               | `src/components/music/` + `src/utils/fetchMusic.ts`                                    | 改组件/工具                 |
-| 修改 Astro 配置            | `astro.config.mjs`                                                                     | 改配置                      |
+| 任务意图                     | 关键文件                                                                                | 操作类型                    |
+| ---------------------------- | --------------------------------------------------------------------------------------- | --------------------------- |
+| 添加博客文章                 | `src/content/blog/**/*.md`（含 `dev-log/`、`diary/`、`tips/`）                          | 写 Markdown + frontmatter   |
+| 添加笔记                     | `src/content/note/**/*.md`                                                              | 写 Markdown + frontmatter   |
+| 修改内容 schema              | `src/content.config.ts` + `src/constant/zodTypes.ts`                                    | 改 z 定义（blog/note 共用） |
+| 添加页面                     | `src/pages/*.astro`；分类/分页见 `[type]/[...page].astro`；文章见 `posts/[slug].astro`  | 新建/改 Astro 页面          |
+| 添加重定向                   | `src/constant/redirects.ts` + `src/pages/[...all].ts`                                   | 改重定向映射                |
+| 修改全局布局                 | `src/layouts/Layout.astro` + `src/components/common/Header.astro` / `Footer.astro`      | 改布局/组件                 |
+| 修改文章详情/列表            | `src/layouts/PostDetails.astro` + `src/components/post/`                                | 改布局/组件                 |
+| 修改交互组件（React island） | `src/components/post/TableOfContent.tsx`；评论/灯箱在 `PostDetails.astro` 的内联 script | 改 React / 内联脚本         |
+| 修改样式/主题                | `src/styles/global.css`（Tailwind v4 token）+ `src/styles/prose.css`                    | CSS / Tailwind 规则         |
+| 修改 UI 组件库               | `src/components/ui/`（coss-ui：Card / Alert / Empty）+ `src/lib/utils.ts`（cn）         | 改 vendored 组件            |
+| 修改内容解析管线             | `src/plugins/`（markdownParse、rehype-image、rehype-link）                              | 改插件                      |
+| 修改订阅端点                 | `src/pages/feed.ts`（`@astrojs/rss` + `markdownCompiler`）                              | 改路由                      |
+| 修改渲染模式                 | 页面 `export const prerender` + `astro.config.mjs`                                      | 静态 / 按需渲染             |
+| 修改工具函数                 | `src/utils/`（post、date、fetchMusic）                                                  | 改工具                      |
+| 修改站点元信息/SEO           | `src/constant/config.ts` + `src/components/common/Head.astro`                           | 改配置/组件                 |
+| 修改音乐页面                 | `src/components/music/` + `src/utils/fetchMusic.ts`                                     | 改组件/工具                 |
+| 修改 Astro 配置              | `astro.config.mjs`                                                                      | 改配置                      |
 
 ## 文档索引
 
@@ -59,25 +60,26 @@ maxDepthTOC?: number   // TOC 最大深度，可选
 
 ### 静态站导航
 
-chilfish.top 是 Astro 静态优先站（混合渲染，`output: 'server'` + 显式 `prerender`），**非 SPA**，页面间导航直接用 `<a href>`。Vue 组件是 island，**不引入 vue-router 做客户端路由**。
+chilfish.top 是 Astro 静态优先站（混合渲染，`output: 'server'` + 显式 `prerender`），**非 SPA**，页面间导航直接用 `<a href>`。React 组件只作为 island 或静态渲染组件使用，**不引入 react-router 做客户端路由**。
 
 ### 渲染模式
 
-- 内容路由（`posts/[slug]`、分类 / 标签分页）必须 `export const prerender = true`
-- 需要请求期数据（`/music`）或按需生成的（`/feed`、`robots.txt`）保持默认按需渲染
-- 详见 [architecture.md](./docs/planning/architecture.md) ADR-006
+- 纯内容 / 静态页面必须 `export const prerender = true`（含 `index`、`archives`、`tags/index`、`sponsors`、`404`、`robots.txt`、`projects`、文章与分页）
+- 需要请求期数据（`/music`）、按需生成（`/feed`）或无限路径（`[...all]`）的保持默认按需渲染
+- 详见 [architecture.md](./docs/planning/architecture.md) ADR-006 / ADR-008
 
 ### 样式
 
-- 优先 UnoCSS 工具类与 `src/assets/*.scss` 中已有的变量，**禁止硬编码色值**
-- Dark mode 是必需能力，新增组件须同时兼容明暗（参考 `src/utils/useDark.ts` 与 `DarkToggle`）
-- 全局样式收敛在 `src/assets/main.scss`，页面级样式就近放对应 `*.scss`
+- 使用 Tailwind v4 语义 token（`bg-background`、`text-foreground`、`text-muted-foreground`、`border-border`、`bg-primary` 等），**禁止硬编码色值**
+- Dark mode 是必需能力，token 由 `.dark` 类切换；新增组件不要写 `dark:` 覆盖颜色，优先用语义 token
+- 全局 token 与 `@utility` 兼容层在 `src/styles/global.css`；文章排版在 `src/styles/prose.css`
+- 组件库为按需引入的 coss-ui（`src/components/ui/`），类名合并统一用 `cn()`（`~/lib/utils`）
 
 ### 组件边界
 
-- **静态展示** → `.astro` 组件（SFC、Astro islands 自动剔除 JS）
-- **需要客户端交互**（评论、TOC 滚动、图片预览）→ `.vue` 组件，逻辑收敛在 Vue SFC 内
-- 通用小组件放 `src/components/common/`，按功能域分目录（`post/`、`music/`）
+- **静态展示** → `.astro` 组件；需要复用 coss 组件时可直接在 `.astro` 中渲染 React 组件（不加 `client:*` 即纯服务端输出）
+- **需要客户端交互**（TOC 滚动高亮）→ `.tsx` React island；评论、图片灯箱、暗色切换用 `.astro` 内联 script，避免多余水合边界
+- 通用小组件放 `src/components/common/`，按功能域分目录（`post/`、`music/`、`ui/`）
 
 ### 内容管线
 
@@ -88,16 +90,17 @@ chilfish.top 是 Astro 静态优先站（混合渲染，`output: 'server'` + 显
 
 ```
 浏览器（无客户端路由）
-  └─ .astro 静态组件 + .vue islands（评论 / TOC / 图片预览）
+  └─ .astro 静态组件 + .tsx island（TOC）
+       │  评论 / 图片灯箱 / 暗色切换为内联 script
        │
        ├─ 构建期：Astro 内容集合
        │    glob: src/content/blog|note/**/*.md
        │    schema: postSchema (zod)
        │
        └─ 页面: src/pages/
-            预渲染：posts/[slug]、[type]/[...page]、tags/[tag]/[...page]
-            按需：  index、archives、music、sponsors、404、robots.txt、feed
-            [...all].ts → redirects.ts（旧链接跳转）
+            预渲染：posts/[slug]、[type]/[...page]、tags/**、index、
+                    archives、sponsors、projects、404、robots.txt
+            按需：  music、feed、[...all].ts（→ redirects.ts）
 ```
 
 ### 关键文件层次
@@ -110,12 +113,13 @@ src/
 │   └── note/              # 笔记
 ├── pages/                 # 路由（混合渲染，见「渲染模式」）
 ├── layouts/               # Layout / BlogListLayout / PostDetails
-├── components/            # common/、post/、music/（.astro + .vue）
+├── components/            # common/、post/、music/、ui/（coss-ui）
+├── lib/                   # cn() 类名合并
 ├── plugins/               # markdownParse / rehype-image / rehype-link
-├── utils/                 # post / date / fetchMusic / useDark
+├── utils/                 # post / date / fetchMusic
 ├── constant/              # config / redirects / techs / hostIcons / zodTypes
-├── types/                 # 类型 + auto-imports 声明
-└── assets/                # *.scss 样式
+├── styles/                # global.css（token）+ prose.css（文章排版）
+└── types/                 # 类型声明
 ```
 
 ## 开发工作流
@@ -142,11 +146,11 @@ src/
 
 | 反模式                                           | 正确做法                           | 说明     |
 | ------------------------------------------------ | ---------------------------------- | -------- |
-| 硬编码色值 / 内联样式                            | 复用 SCSS 变量 / UnoCSS 工具类     | 样式收敛 |
-| `.astro` 里塞交互逻辑                            | 拆成 `.vue` island                 | 组件边界 |
+| 硬编码色值 / 内联样式                            | 复用 Tailwind 语义 token           | 样式收敛 |
+| `.astro` 里塞交互逻辑                            | 拆成 `.tsx` island                 | 组件边界 |
 | 各页面内联重复站点配置                           | 集中到 `src/constant/`             | 单一来源 |
 | 绕过 `src/plugins/` 写一次性解析逻辑             | 插件化到 `src/plugins/`            | 内容管线 |
-| 引入 vue-router 做客户端路由                     | 静态 `<a>` 导航                    | 静态站   |
+| 引入 react-router 做客户端路由                   | 静态 `<a>` 导航                    | 静态站   |
 | `draft: true` 未去除就合并                       | 发布前去掉 draft                   | 内容发布 |
 | `--no-verify` 跳过 git hooks                     | 修复 lint 问题后正常提交           | 门禁     |
 | 弃用功能以注释形式留存                           | 直接删除（git 历史可追溯）         | 死代码   |
