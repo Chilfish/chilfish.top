@@ -6,10 +6,12 @@ chilfish.top 的文档体系。所有文档用中文；README（根级）、CHAN
 
 ### planning/ — 架构与规划
 
-| 文档                                          | 说明                       | 何时阅读         |
-| --------------------------------------------- | -------------------------- | ---------------- |
-| [architecture.md](./planning/architecture.md) | 系统架构总览 + ADR 记录    | 任何架构级变更前 |
-| [backlog.md](./planning/backlog.md)           | 未决任务清单（含前置条件） | 规划下一阶段任务 |
+| 文档                                                                        | 说明                                   | 何时阅读           |
+| --------------------------------------------------------------------------- | -------------------------------------- | ------------------ |
+| [architecture.md](./planning/architecture.md)                               | 系统架构总览 + ADR 记录                | 任何架构级变更前   |
+| [backlog.md](./planning/backlog.md)                                         | 未决任务清单（含前置条件）             | 规划下一阶段任务   |
+| [markdown-pipeline-migration.md](./planning/markdown-pipeline-migration.md) | remark/rehype → satteri 调研与迁移方案 | 改 Markdown 解析前 |
+| [cloudflare-migration.md](./planning/cloudflare-migration.md)               | 迁移 Cloudflare Workers 调研 + 实测    | 部署平台决策前     |
 
 ### engineering/ — 工程规范
 

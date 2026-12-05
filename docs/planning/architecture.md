@@ -4,15 +4,15 @@
 
 ## 技术栈
 
-| 层            | 技术                                                          |
-| ------------- | ------------------------------------------------------------- |
-| 框架          | Astro 7（混合渲染：静态优先，按需路由显式声明）               |
-| 岛屿          | React 19（TOC）；评论 / 图片灯箱 / 暗色切换为内联脚本         |
-| 样式          | Tailwind v4 + coss-ui 语义 token（`src/styles/global.css`）   |
-| 内容          | Markdown 内容集合（blog、note）                               |
-| 解析          | remark / rehype 管线（`src/plugins/`）+ astro-expressive-code |
-| 部署          | Vercel（`vercel.json`）                                       |
-| 包管理 / 工具 | Bun、ESLint（@antfu）、simple-git-hooks                       |
+| 层            | 技术                                                                                                                                   |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| 框架          | Astro 7（混合渲染：静态优先，按需路由显式声明）                                                                                        |
+| 岛屿          | React 19（TOC）；评论 / 图片灯箱 / 暗色切换为内联脚本                                                                                  |
+| 样式          | Tailwind v4 + coss-ui 语义 token（`src/styles/global.css`）                                                                            |
+| 内容          | Markdown 内容集合（blog、note）                                                                                                        |
+| 解析          | unified（remark / rehype，`src/plugins/`）+ astro-expressive-code；计划迁 satteri，见 [ADR-010](#adr-010markdown-处理器迁-satteri提议) |
+| 部署          | Cloudflare Workers（`wrangler.jsonc`，见 [cloudflare-migration.md](./cloudflare-migration.md)）                                        |
+| 包管理 / 工具 | Bun、ESLint（@antfu）、simple-git-hooks                                                                                                |
 
 ## 架构总览
 
@@ -58,7 +58,7 @@ src/
 ├── lib/                   # cn() 类名合并
 ├── plugins/               # Markdown 解析/增强管线
 ├── utils/                 # post / date / fetchMusic
-├── constant/              # config / redirects / techs / hostIcons / zodTypes
+├── constant/              # config / projects / redirects / techs / hostIcons
 ├── styles/                # global.css（token）+ prose.css（文章排版）
 └── types/                 # 类型声明
 ```
@@ -95,12 +95,12 @@ src/
 
 ## 渲染模式（混合）
 
-`astro.config.mjs` 使用 `output: 'server'` + `@astrojs/vercel`（本地 `IS_NODE=TRUE` 时切 `@astrojs/node`），因此**默认按需渲染**，需要静态化的路由必须显式声明 `export const prerender = true`：
+`astro.config.mjs` 使用 `output: 'server'` + adapter 二选一（`IS_NODE=TRUE`→`@astrojs/node`；默认 `@astrojs/cloudflare`），因此**默认按需渲染**，需要静态化的路由必须显式声明 `export const prerender = true`：
 
-| 模式        | 路由                                                                                                                                       | 说明                                                                             |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
-| 预渲染      | `index`、`archives`、`tags/index`、`tags/[tag]/[...page]`、`sponsors`、`404`、`robots.txt`、`projects`、`posts/[slug]`、`[type]/[...page]` | 内容与静态页，构建期生成静态 HTML                                                |
-| 按需（SSR） | `music`、`feed`、`[...all]`                                                                                                                | 请求期数据 / 正确 MIME / 无限路径；`/music`、`/feed` 在 `vercel.json` 配置缓存头 |
+| 模式        | 路由                                                                                                                                       | 说明                                                                              |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| 预渲染      | `index`、`archives`、`tags/index`、`tags/[tag]/[...page]`、`sponsors`、`404`、`robots.txt`、`projects`、`posts/[slug]`、`[type]/[...page]` | 内容与静态页，构建期生成静态 HTML                                                 |
+| 按需（SSR） | `music`、`feed`、`[...all]`                                                                                                                | 请求期数据 / 正确 MIME / 无限路径；`/music`、`/feed` 在路由内设置 `Cache-Control` |
 
 > 新增纯内容页面时优先加 `prerender = true`；只有需要请求期数据（如 `fetchMusic`）或按需生成时才保持默认。
 
@@ -160,7 +160,7 @@ src/
 - **日期**：2026-09-12
 - **背景**：站点以内容为主（适合预渲染），但 `/music` 依赖请求期外部数据（`fetchMusic`），`/feed`、`robots.txt` 也需要按需生成；ADR-001 的「全部构建期生成」已与实际配置不符
 - **决策**：保留 `output: 'server'` + 平台适配器；内容路由显式 `export const prerender = true`，其余保持按需渲染
-- **后果**：内容页零函数调用、加载快；按需路由可在 `vercel.json` 配缓存头缓解成本。代价是「静态」不再是默认，新增页面需明确选择渲染模式
+- **后果**：内容页零函数调用、加载快；按需路由缓存在路由内设置（原 Vercel 时代在 `vercel.json`，见 [ADR-010](#adr-010部署平台迁移-cloudflare-workers)）。代价是「静态」不再是默认，新增页面需明确选择渲染模式
 - **备选**：全站 `output: 'static'` —— 否决，会失去 `/music` 的请求期数据与 `/feed` 的按需生成
 
 ## ADR-007：RSS 作为路由文件而非工具函数
@@ -169,7 +169,7 @@ src/
 - **日期**：2026-09-12
 - **背景**：原实现是 `src/utils/feed.ts` 中的处理器，未导出也无路由，长期静默失效
 - **决策**：处理器直接落在 `src/pages/feed.ts` 并 `export const GET`；不在 `src/utils/` 中保留端点
-- **后果**：路由自包含、可被构建器识别；避免 `unplugin-auto-import` 把工具目录中的导出（如 `GET`）注册为全局变量。URL 为 `/feed`，与 `vercel.json` 缓存头一致
+- **后果**：路由自包含、可被构建器识别；避免 `unplugin-auto-import` 把工具目录中的导出（如 `GET`）注册为全局变量。URL 为 `/feed`，缓存头由该路由自身设置
 - **备选**：`src/pages/rss.xml.ts` —— 否决，URL 与既有订阅地址 `/feed` 不一致
 
 ## ADR-008：React 19 + Tailwind v4 + coss-ui 重构
@@ -193,7 +193,26 @@ src/
 - **背景**：`index`、`archives`、`tags/index`、`sponsors`、`404`、`robots.txt` 数据均构建期可得却走 SSR；社交短链在 `vercel.json` 与 `redirects.ts` 各存一份且不一致；`[...all]` 用 `getAllPosts()` 漏掉 diary 旧链。
 - **决策**：
   - 给上述页面补 `prerender = true`，按需路由收敛为 `music` / `feed` / `[...all]`。
-  - 重定向以 `src/constant/redirects.ts` 为唯一来源，`vercel.json` 只保留缓存头。
+  - 重定向以 `src/constant/redirects.ts` 为唯一来源，平台配置不再重复（当时 `vercel.json` 只留缓存头；现已迁 Cloudflare，缓存头下沉路由，见 [ADR-010](#adr-010部署平台迁移-cloudflare-workers)）。
   - `[...all]` 改用 `getAllPosts(true)`。
 - **后果**：函数调用面从 11 条降到约 3 条；本地与生产重定向行为一致；日记旧链不再 404。
 - **备选**：`output: 'static'` 全静态 —— 暂缓，需额外回归文章内相对链接。
+
+## ADR-010：部署平台迁移 Cloudflare Workers
+
+- **状态**：已接受（已实施，Vercel 已移除）
+- **日期**：2026-12-05
+- **背景**：Vercel 生产部署因 `@vercel/nft` 在旧构建缓存下的嵌套依赖（`estree-walker@2.0.2` 丢失）解析到根部 ESM-only 3.0.3 而失败，本地干净安装不可复现，属平台环境差异；且 Vercel serverless 对 ESM 支持历史包袱重。
+- **决策**：`astro.config.mjs` adapter 二选一——默认 `@astrojs/cloudflare`，`IS_NODE=TRUE` 走 `@astrojs/node`。移除 `@astrojs/vercel` 与 `vercel.json`；`session: false`；缓存头下沉到 `/feed`、`/music` 路由；`wrangler.jsonc` 承载 name/assets/images/vars。CI 用 Workers Builds 连 Git（Settings → Build → Connect）。已完成真实部署实验（`chilfish-top.chilfish.workers.dev`），路由 `/`、`/feed`、`/music`、`/posts/*`、重定向、404 全部实测通过。
+- **后果**：Cloudflare Workers + Workers Assets；`workerd` 运行时本地即接近生产；DNS 已在 Cloudflare，自定义域零成本；push `main` 自动部署。代价：adapter 不再支持 Pages（须 Workers）；缓存头需在路由内设置；构建期 env 需在 Workers Builds 构建变量中配置。
+- **备选**：修复 Vercel（关 Build Cache / `overrides` 锁 `estree-walker`）—— 依赖解析可能复现，已弃用。详见 [cloudflare-migration.md](./cloudflare-migration.md)。
+
+## ADR-011：Markdown 处理器迁 satteri（提议）
+
+- **状态**：提议（调研完成，A/B 验证通过，待实施）
+- **日期**：2026-12-05
+- **背景**：`astro.config.mjs` 显式用 `unified()` 覆盖了 Astro 7 的默认处理器，使 remark/rehype 生态的 8 个直接依赖（含 `hast-util-select`、`emojilib` 等传递依赖）长期驻留；而 Astro 7 的默认已是 Rust 实现的 `satteri`，`astro-expressive-code` 也原生支持它。unified 生态整体处于低活跃维护期。
+- **决策**（拟）：删除 `unified()` override，改用 `satteri({ mdastPlugins, hastPlugins, features: { rawHtml: true } })`；把 `rehype-image.ts` / `rehype-link.ts` / `remarkEmoji` 等价重写为 satteri 插件；RSS 的 `markdownCompiler` 改用 `markdownToHtml`。
+- **后果**：移除 8 个直接依赖及大部分传递依赖；解析走 Rust（更快）；同时需实测 `/feed`（SSR）与 Cloudflare `workerd` 下的 WASM 绑定。可见变化：smart punctuation 的 `......`→`……`、`--`→`–`（16 篇）。
+- **备选**：保留 unified（不迁移）—— 依赖负担与自维护成本持续；或只迁部分（例如仅图片/链接改 satteri，emoji 留 remark-emoji）—— 两套插件体系并存，收益减半。
+- **详情**：[markdown-pipeline-migration.md](./markdown-pipeline-migration.md)（依赖清单、A/B 实测、实施步骤、验收清单）。

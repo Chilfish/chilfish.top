@@ -1,29 +1,37 @@
 ---
-import type { ContentType } from '~/types'
-import { getAdjacentBlogs } from '~/utils'
+import type { PrevNext } from '~/types'
 
-type Props = {
-  slug: string
-  type: ContentType
+interface Props {
+  prev: PrevNext
+  next: PrevNext
 }
-const { slug, type } = Astro.props
 
-const adjacentBlogs = await getAdjacentBlogs(slug, type)
+const { prev, next } = Astro.props
+
+const items = [
+  { ...prev, label: '上一篇', align: 'start' as const },
+  { ...next, label: '下一篇', align: 'end' as const },
+].filter(item => item?.link)
 ---
 
-<aside
-  class="sticky top-0 hidden h-[90vh] w-[14.2857%] text-left text-xs opacity-0 transition-opacity duration-500 hover:opacity-100 md:block trans-all"
->
-  <ul class="h-full center-col gap-3">
-    {adjacentBlogs.map(blog => (
+{items.length > 0 && (
+  <nav
+    aria-label="相邻文章"
+    class="mt-12 grid gap-3 border-t border-border pt-8 sm:grid-cols-2"
+  >
+    {items.map(({ label, title, link, align }) => (
       <a
-        href={`/posts/${blog.slug.split('/').reverse()[0]}/`}
-        class={`w-full hover:underline ${blog.slug === slug
-? 'text-[0.925rem] font-bold text-foreground'
-: ''}`}
+        href={link}
+        class:list={[
+          'group flex flex-col gap-1 rounded-xl border border-border px-4 py-3 transition-colors hover:bg-accent/50',
+          align === 'end' && 'sm:items-end sm:text-end',
+        ]}
       >
-        {blog.title}
+        <span class="text-xs text-muted-foreground">{label}</span>
+        <span class="text-sm font-medium leading-snug text-foreground transition-colors group-hover:text-primary">
+          {title}
+        </span>
       </a>
     ))}
-  </ul>
-</aside>
+  </nav>
+)}

@@ -18,6 +18,14 @@
 | A6   | 修复 `astro check` 类型错误（17 处，依赖升级后出现）                   | 无                      | 已交付 |
 | A7   | 验证门禁补产物级检查：`dist` 端点存在 / 无 `Invalid Date` / 无调试输出 | 无                      | 待办   |
 
+### A'. Markdown 管线
+
+| 编号 | 任务                                                               | 前置条件                                                                     | 状态 |
+| ---- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------- | ---- |
+| M1   | Markdown 处理器 unified → satteri，移除 remark/rehype 8 个直接依赖 | 调研完成，见 [迁移计划](./markdown-pipeline-migration.md)                    | 待办 |
+| M2   | 实测 `/feed` 在 SSR 与 Cloudflare `workerd` 下的 satteri WASM 绑定 | M1；依赖 [ADR-010](./architecture.md#adr-010部署平台评估-cloudflare-workers) | 待办 |
+| M3   | 决定 emoji 策略：内置映射（零依赖）vs 保留 `node-emoji`            | M1                                                                           | 待办 |
+
 ### B. 内容与体验（候选，按优先级排）
 
 | 编号 | 任务                                                            | 前置条件 | 状态   |
