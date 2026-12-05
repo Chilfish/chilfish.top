@@ -2,6 +2,8 @@
 import Layout from '~/layouts/Layout.astro'
 import { filterTags, getPosts } from '~/utils'
 
+export const prerender = true
+
 const posts = await getPosts('blog')
 const allTags = filterTags(posts)
 
@@ -22,26 +24,18 @@ const sortedTags = Object
 <Layout title="Tags">
   <main class="main-width px-6">
     <h1 class="mb-6 text-2xl">所有标签 | 共 {sortedTags.length} 个</h1>
-    <ul class="tsgs flex flex-wrap items-center gap-5">
+    <ul class="flex flex-wrap items-center gap-5">
       { sortedTags.map(([tag, count]) => (
         <a
           href={`/tags/${tag}/`}
-          class="tag"
+          class="underline decoration-dashed underline-offset-8"
         >
-          <span class="mr-0.5 text-5">#</span>
+          <span class="mr-0.5 text-xl">#</span>
           <span>
-            { tag } <sp> { count } </sp>
+            { tag } <span class="text-sm text-muted-foreground">{ count }</span>
           </span>
         </a>
-      ))}
+      )) }
     </ul>
   </main>
 </Layout>
-
-<style>
-.tag {
-  text-decoration-line: underline;
-  text-decoration-style: dashed;
-  text-underline-offset: 8px;
-}
-</style>

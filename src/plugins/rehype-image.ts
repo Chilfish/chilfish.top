@@ -42,7 +42,9 @@ export default function rehypeImage(
       type: 'element',
       tagName: 'figcaption',
       properties: {},
-      children: [{ type: 'text', value: alt }],
+      children: [
+        { type: 'text', value: alt },
+      ],
     } as RootContentMap['element']
 
     node.children.push(figcaption)

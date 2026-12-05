@@ -17,11 +17,12 @@ export * from './markdownParse'
 export async function markdownCompiler(markdown: string) {
   return await unified()
     .use(remarkParse)
+    // emoji 必须在 remark 阶段（remarkRehype 之前）转换，否则 AST 已是 hast，不再生效
+    .use(remarkEmoji, { accessible: true })
     .use(remarkRehype, {
       allowDangerousHtml: true,
     })
     .use(rehypeRaw)
-    .use(remarkEmoji, { accessible: true })
     .use(rehypeRewrite, rehypeRewriteOptions({ isRss: true }))
     .use(rehypeStringify, {
       allowDangerousHtml: true,
@@ -35,10 +36,16 @@ export async function markdownCompiler(markdown: string) {
 
 export const rehypePlugins: RehypePlugins = [
   rehypeRaw as unknown as RehypePlugins[number],
-  [rehypeRewrite, rehypeRewriteOptions({ isRss: false })],
+  [
+    rehypeRewrite,
+    rehypeRewriteOptions({ isRss: false }),
+  ],
 ]
 
 export const remarkPlugins: RemarkPlugins = [
   // 将 md 的 emoji 语法转换为 emoji 图标
-  [remarkEmoji, { accessible: true }],
+  [
+    remarkEmoji,
+    { accessible: true },
+  ],
 ]

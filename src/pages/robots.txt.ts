@@ -1,6 +1,8 @@
 import type { APIRoute } from 'astro'
 import { host } from '~/constant'
 
+export const prerender = true
+
 const robots = `
 User-agent: *
 Allow: /

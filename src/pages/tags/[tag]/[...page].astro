@@ -10,7 +10,9 @@ export const prerender = true
 
 export const getStaticPaths = (async ({ paginate }) => {
   const posts = (await getAllPosts()).flat()
-  const tags = [...new Set(filterTags(posts))]
+  const tags = [
+...new Set(filterTags(posts)),
+]
 
   return tags.flatMap((_tag) => {
     const tag = _tag.toLowerCase()

@@ -1,6 +1,8 @@
 ---
 import Image from '~/components/common/Image.astro'
 import Layout from '~/layouts/Layout.astro'
+
+export const prerender = true
 ---
 
 <Layout title="这是哪里？">
@@ -8,7 +10,7 @@ import Layout from '~/layouts/Layout.astro'
     <h1 class="text-3xl">啊哦，这里是 404🧐</h1>
     <p class="text-2xl">我们迷子是怎么到这的？</p>
     <a
-      class="link text-4.5"
+      class="link text-lg"
       href="/"
     >
       带我回首页
@@ -16,11 +18,11 @@ import Layout from '~/layouts/Layout.astro'
 
     <figure>
       <Image
-        class="mt-4 w-120 rounded-4"
+        class="mt-4 w-[30rem] rounded-2xl"
         src="/404.webp"
         alt="404 NotFound Page"
       />
-      <figcaption uno-text="2 gray center">
+      <figcaption class="text-center text-xs text-muted-foreground">
         404 logo designed by
         <a
           href="https://x.com/sawaratsuki1004"
@@ -32,6 +34,6 @@ import Layout from '~/layouts/Layout.astro'
       </figcaption>
     </figure>
 
-    <p class="text-4 text-gray">即使迷路，也要拼命砥砺前行😤</p>
+    <p class="text-base text-muted-foreground">即使迷路，也要拼命砥砺前行😤</p>
   </main>
 </Layout>

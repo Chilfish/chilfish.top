@@ -2,4 +2,8 @@ export * from './date'
 export * from './fetchMusic'
 export * from './post'
 
-export const linkTarget = (url?: string) => url?.startsWith('http') ? '_blank' : '_self'
+export function linkTarget(url?: string) {
+  return url?.startsWith('http')
+    ? '_blank'
+    : '_self'
+}

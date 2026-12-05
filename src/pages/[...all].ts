@@ -2,24 +2,21 @@ import type { APIRoute } from 'astro'
 import { redirectMap } from '~/constant/redirects'
 import { getAllPosts } from '~/utils'
 
-const posts = await getAllPosts()
-const slugs = posts.flat().map(post => post.id)
+// 包含 diary：日记旧链同样需要跳转
+const posts = await getAllPosts(true)
+const slugs = new Set(posts.flat().map(post => post.id))
 
 /**
  * 尝试将打平之前的 url 重定向到新的 url，对于错误的 url 重定向到 404
  */
 export const GET: APIRoute = async ({ redirect, url }) => {
-  const _url = url.pathname.split('/').filter(Boolean)
+  const segments = url.pathname.split('/').filter(Boolean)
+  const legacySlug = segments.slice(1).join('/')
 
-  // if (_url[0] !== 'blog' && _url[0] !== 'note')
-  //   return redirect('/404')
+  if (slugs.has(legacySlug))
+    return redirect(`/posts/${segments[segments.length - 1]}/`)
 
-  if (slugs.includes(_url.slice(1).join('/') as any))
-    return redirect(`/posts/${_url.reverse()[0]}/`)
-
-  const from = url.pathname
-  const to = redirectMap.find(redirect => redirect.from === from)?.to
-
+  const to = redirectMap.find(item => item.from === url.pathname)?.to
   if (to)
     return redirect(to)
 

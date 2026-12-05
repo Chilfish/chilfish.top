@@ -9,6 +9,14 @@ export const redirectMap: RedirectMap[] = [
     to: 'https://github.com/Chilfish',
   },
   {
+    from: '/git',
+    to: 'https://github.com/Chilfish',
+  },
+  {
+    from: '/me',
+    to: 'https://chilfish.top',
+  },
+  {
     from: '/weibo',
     to: 'https://weibo.com/Chilfish',
   },
@@ -27,5 +35,9 @@ export const redirectMap: RedirectMap[] = [
   {
     from: '/163',
     to: 'https://music.163.com/#/user/home?id=1533509979',
+  },
+  {
+    from: '/qq',
+    to: 'https://qm.qq.com/q/bffBy4G65y',
   },
 ]

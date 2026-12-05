@@ -26,16 +26,8 @@ export function rehypeRewriteOptions(config?: { isRss: boolean }): RehypeRewrite
         if (href.startsWith('http'))
           return
 
-        let newHref = href.replace(/\.md/i, '/').toLowerCase()
-        // 因为 SSG 是 filename/index.html，所以还得再走一层
-        if (href.startsWith('../'))
-          newHref = `../${newHref}`
-
-        // 如果是同级目录，则指向到上一级
-        const list = ['/', '#', '../']
-        if (!list.some(item => newHref.startsWith(item)))
-          newHref = `../${newHref}`
-
+        // 保留原 slug 大小写：只在取文档路径时替换扩展名
+        const newHref = href.replace(/\.md$/i, '/')
         node.properties.href = newHref
       }
     },

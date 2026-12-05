@@ -2,11 +2,13 @@
 import Image from '@cp/common/Image.astro'
 import Sponsor from '@cp/Sponsor.astro'
 import { imgHost } from '~/constant'
-import Layout from '~/layouts/Layout.astro';
+import Layout from '~/layouts/Layout.astro'
+
+export const prerender = true
 ---
 
 <Layout title="Chilfish's sponsors">
-  <main class="mx-auto max-w-86ch flex flex-col justify-center gap-4 px-4">
+  <main class="mx-auto max-w-[86ch] flex flex-col justify-center gap-4 px-4">
     <h2 class="text-2xl font-bold">赞助我</h2>
 
     <p>
@@ -35,11 +37,10 @@ import Layout from '~/layouts/Layout.astro';
     </p>
 
     <details
-      class="select-none rounded-md bg-light p-4 trans-all dark:bg-dark-6"
+      class="select-none rounded-lg border border-border bg-card p-4 trans-all"
     >
       <summary
-        class="rounded-md bg-light dark:bg-dark-8"
-        uno-border="~ light dark:dark-7"
+        class="rounded-md border border-border bg-background px-3 py-2"
       >
         <strong>点击展开赞赏码</strong>
       </summary>
@@ -51,7 +52,7 @@ import Layout from '~/layouts/Layout.astro';
           src={`${imgHost}/reward.png`}
           alt="微信赞赏码"
           width={300}
-          class="rounded-2"
+          class="rounded-lg"
         />
       </div>
     </details>

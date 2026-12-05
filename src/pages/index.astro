@@ -1,11 +1,13 @@
 ---
 import Projects from '@cp/Projects.astro'
 import Socials from '@cp/Socials.astro'
-import Layout from '@layouts/Layout.astro';
+import Layout from '@layouts/Layout.astro'
+
+export const prerender = true
 ---
 
 <Layout title="">
-  <main class="mx-auto max-w-92ch p-4">
+  <main class="mx-auto max-w-[92ch] p-4">
     <header>
       <h1 class="text-3xl font-bold">
         Hi, there 😇 <br /> I'm Chilfish.
@@ -17,9 +19,9 @@ import Layout from '@layouts/Layout.astro';
     <Projects />
 
     <section
-      class="main-width flex flex-col gap-4 px-4 pt-12 text-4 md:w-100ch"
+      class="main-width flex flex-col gap-4 px-4 pt-12 text-base md:w-[100ch]"
     >
-      <h2 class="text-6">Hi there 👋</h2>
+      <h2 class="text-2xl">Hi there 👋</h2>
       <p>
         <strong>Chilfish</strong
         >我是何人🤔

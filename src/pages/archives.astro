@@ -3,6 +3,8 @@ import PostTimeLine from '~/components/post/PostTimeLine.astro'
 import Layout from '~/layouts/Layout.astro'
 import { getAllPosts, sortPostsByDate } from '~/utils'
 
+export const prerender = true
+
 const posts = (await getAllPosts(true)).flat()
 ---
 
