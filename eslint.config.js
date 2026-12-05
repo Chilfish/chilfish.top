@@ -4,7 +4,7 @@ export default antfu({
   react: true,
   astro: true,
   markdown: false,
-  ignores: ['.commandcode/**'],
+  ignores: ['.commandcode/**', 'temp/**'],
   formatters: {
     css: false,
     markdown: true,
