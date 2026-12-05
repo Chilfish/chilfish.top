@@ -8,7 +8,8 @@
 | ---------------------------- | --------------------------------------------------------------------------------------- | --------------------------- |
 | 添加博客文章                 | `src/content/blog/**/*.md`（含 `dev-log/`、`diary/`、`tips/`）                          | 写 Markdown + frontmatter   |
 | 添加笔记                     | `src/content/note/**/*.md`                                                              | 写 Markdown + frontmatter   |
-| 修改内容 schema              | `src/content.config.ts` + `src/constant/zodTypes.ts`                                    | 改 z 定义（blog/note 共用） |
+| 修改内容 schema              | `src/content.config.ts`                                                                 | 改 z 定义（blog/note 共用） |
+| 修改项目列表                 | `src/constant/projects.ts`（`projectSchema` + `ProjectList`）                           | 增删项目 / 改字段           |
 | 添加页面                     | `src/pages/*.astro`；分类/分页见 `[type]/[...page].astro`；文章见 `posts/[slug].astro`  | 新建/改 Astro 页面          |
 | 添加重定向                   | `src/constant/redirects.ts` + `src/pages/[...all].ts`                                   | 改重定向映射                |
 | 修改全局布局                 | `src/layouts/Layout.astro` + `src/components/common/Header.astro` / `Footer.astro`      | 改布局/组件                 |
@@ -117,7 +118,7 @@ src/
 ├── lib/                   # cn() 类名合并
 ├── plugins/               # markdownParse / rehype-image / rehype-link
 ├── utils/                 # post / date / fetchMusic
-├── constant/              # config / redirects / techs / hostIcons / zodTypes
+├── constant/              # config / projects / redirects / techs / hostIcons
 ├── styles/                # global.css（token）+ prose.css（文章排版）
 └── types/                 # 类型声明
 ```

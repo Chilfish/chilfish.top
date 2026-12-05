@@ -1,28 +1,27 @@
-import type { Post } from '~/types'
-
 export const DAY = 1000 * 60 * 60 * 24
 export const MONTH = DAY * 30
 export const YEAR = DAY * 365
 
 export function formatDate(date: Date | string | number): string {
-  if (typeof date === 'string' || typeof date === 'number')
-    date = new Date(date)
+  const value = typeof date === 'string' || typeof date === 'number'
+    ? new Date(date)
+    : date
 
-  return date.toLocaleDateString('zh-cn', {
+  return value.toLocaleDateString('zh-cn', {
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
   })
 }
 
-export function sortPostsByDate(
-  posts: Post[],
-) {
-  return posts.sort((a, b) => {
-    if (a.data.modifiedDate && b.data.modifiedDate)
-      return b.data.modifiedDate.valueOf() - a.data.modifiedDate!.valueOf()
+export function formatMonthDay(date: Date | string | number): string {
+  const value = typeof date === 'string' || typeof date === 'number'
+    ? new Date(date)
+    : date
 
-    return b.data.date.valueOf() - a.data.date.valueOf()
+  return value.toLocaleDateString('zh-cn', {
+    month: '2-digit',
+    day: '2-digit',
   })
 }
 

@@ -1,8 +1,36 @@
-import type { ContentType, Post, PostSchema } from '~/types'
+import type { ContentType, Post } from '~/types'
 import { getCollection } from 'astro:content'
-import { sortPostsByDate } from './date'
 
-export async function getAllPosts(includeDiary: boolean = false) {
+const DIARY_TAG = 'diary'
+const ADJACENT_WINDOW = 8
+const ADJACENT_HALF = ADJACENT_WINDOW / 2
+
+/** 标签统一小写并去重，保证 /tags 路由与统计口径一致 */
+function normalizeTags(tags: string[]): string[] {
+  return [
+    ...new Set(tags.map(tag => tag.toLowerCase())),
+  ]
+}
+
+function withNormalizedTags(post: Post): Post {
+  return {
+    ...post,
+    data: {
+      ...post.data,
+      tags: normalizeTags(post.data.tags),
+    },
+  }
+}
+
+/** 按修改时间优先、其次发布日期倒序；不修改入参 */
+export function sortPostsByDate(posts: Post[]): Post[] {
+  const timestamp = (post: Post) =>
+    (post.data.modifiedDate ?? post.data.date).valueOf()
+
+  return posts.toSorted((a, b) => timestamp(b) - timestamp(a))
+}
+
+export async function getAllPosts(includeDiary: boolean = false): Promise<[Post[], Post[]]> {
   const [blogs, notes] = await Promise.all([
     getPosts('blog', includeDiary),
     getPosts('note'),
@@ -16,20 +44,11 @@ export async function getPosts(
 ): Promise<Post[]> {
   const allPosts = await getCollection(type, ({ data }) => !data.draft)
 
-  const posts = allPosts.filter(({ data }) => !data.tags.includes('diary'))
-  const diaryPosts = allPosts.filter(({ data }) => data.tags.includes('diary'))
+  const posts = allPosts.filter(({ data }) =>
+    includeDiary || !data.tags.includes(DIARY_TAG),
+  )
 
-  if (includeDiary) {
-    diaryPosts.forEach(post => posts.push(post))
-  }
-
-  return sortPostsByDate(posts.map(post => ({
-    ...post,
-    data: {
-      ...post.data,
-      tags: (post.data as PostSchema).tags.map(tag => tag.toLowerCase()),
-    },
-  })))
+  return sortPostsByDate(posts.map(withNormalizedTags))
 }
 
 export function getPostsByTag(posts: Post[], tag: string) {
@@ -43,34 +62,19 @@ export function filterTags(posts: Post[]) {
 }
 
 /**
- * 获取相邻的 8 条博客
+ * 获取当前文章附近的 8 篇文章，用于详情页侧边导航
  */
 export async function getAdjacentBlogs(slug: string, type: ContentType = 'blog') {
   const posts = await getPosts(type)
   const index = posts.findIndex(post => post.id === slug)
 
-  const resPosts = []
+  if (index === -1)
+    return []
 
-  let prevStart = index - 4
+  const start = Math.max(0, Math.min(index - ADJACENT_HALF, posts.length - ADJACENT_WINDOW))
 
-  // 如果没有最后四篇
-  if (index >= posts.length - 4)
-    prevStart = posts.length - 8
-
-  for (let i = prevStart; i < index + 4; i++) {
-    if (i < 0)
-      i = 0
-    resPosts.push(posts[i])
-  }
-
-  for (let i = index + 4; i < index + 8; i++) {
-    if (i >= posts.length)
-      break
-    resPosts.push(posts[i])
-  }
-
-  return resPosts
-    .filter(post => !!post)
+  return posts
+    .slice(start, start + ADJACENT_WINDOW)
     .map(post => ({
       title: post.data.title,
       slug: post.id,

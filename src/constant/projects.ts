@@ -1,5 +1,15 @@
-import type { Project } from './zodTypes'
+import { z } from 'astro/zod'
 import { githubHost, imgHost } from './config'
+
+export const projectSchema = z.object({
+  name: z.string(),
+  description: z.string(),
+  banner: z.url().optional(),
+  url: z.url(),
+  repo: z.url().optional(),
+})
+
+export type Project = z.infer<typeof projectSchema>
 
 export const ProjectList: Project[] = [
   {

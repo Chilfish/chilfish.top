@@ -2,7 +2,6 @@ import { ProjectList } from './projects'
 
 export * from './config'
 export * from './projects'
-export * from './zodTypes'
 
 const weiboProject = ProjectList.find(p => p.name === 'Weibo-archiver')!
 
