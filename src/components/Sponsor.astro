@@ -15,7 +15,9 @@ const { items } = Astro.props
       <div class="min-w-0">
         <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <h3 class="text-sm font-medium text-foreground">@{sponsor.name}</h3>
-          <time class="text-xs tabular-nums text-muted-foreground" datetime={sponsor.time}>{formatDateTime(sponsor.time)}</time>
+          <time class="text-xs tabular-nums text-muted-foreground" datetime={sponsor.time}>
+            {formatDateTime(sponsor.time)}
+          </time>
           <a
             href={sponsor.project.url}
             target="_blank"
