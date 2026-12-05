@@ -1,37 +1,42 @@
-export const DAY = 1000 * 60 * 60 * 24
-export const MONTH = DAY * 30
-export const YEAR = DAY * 365
+export const DAY = 24 * 60 * 60 * 1000
+/** 近似一个月（30 天），用于「发布多久算过时」这类粗略阈值 */
+export const MONTH = 30 * DAY
+
+const fullDateFormatter = new Intl.DateTimeFormat('zh-cn', {
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+})
+
+const monthDayFormatter = new Intl.DateTimeFormat('zh-cn', {
+  month: '2-digit',
+  day: '2-digit',
+})
+
+/** 日期 + 时分，用于需要精确到分钟的场景（如赞助时间） */
+const dateTimeFormatter = new Intl.DateTimeFormat('zh-cn', {
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: false,
+})
+
+function toDate(value: Date | string | number): Date {
+  return value instanceof Date
+    ? value
+    : new Date(value)
+}
 
 export function formatDate(date: Date | string | number): string {
-  const value = typeof date === 'string' || typeof date === 'number'
-    ? new Date(date)
-    : date
-
-  return value.toLocaleDateString('zh-cn', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  })
+  return fullDateFormatter.format(toDate(date))
 }
 
 export function formatMonthDay(date: Date | string | number): string {
-  const value = typeof date === 'string' || typeof date === 'number'
-    ? new Date(date)
-    : date
-
-  return value.toLocaleDateString('zh-cn', {
-    month: '2-digit',
-    day: '2-digit',
-  })
+  return monthDayFormatter.format(toDate(date))
 }
 
-export function lastYear() {
-  const today = new Date()
-  return new Date(today.getFullYear() - 1, today.getMonth(), today.getDate())
-}
-
-export function todayToLastMonth(count = 1) {
-  const today = new Date()
-  const lastMonth = new Date(today.getFullYear(), today.getMonth() - count, today.getDate())
-  return [lastMonth, today]
+export function formatDateTime(date: Date | string | number): string {
+  return dateTimeFormatter.format(toDate(date))
 }

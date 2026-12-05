@@ -1,28 +1,40 @@
-import type { Song } from '~/types'
+import type { Song, SongRecord } from '~/types'
 import { NCM_API, NCM_UID } from 'astro:env/server'
 import { ofetch } from 'ofetch'
 
-interface Data {
+const REQUEST_TIMEOUT = 8000
+const RANK_LIMIT = 20
+/** 我喜欢的音乐歌单 id */
+const LIKED_PLAYLIST_ID = 2648568306
+const COVER_QUERY = 'param=128y128'
+
+interface RecordItem {
   playCount: number
   score: number
   song: Song
 }
 
-interface RankData {
-  weekData: Data[]
-  allData: Data[]
+interface RecordData {
+  weekData: RecordItem[]
+  allData: RecordItem[]
   code: number
 }
 
-const fetcher = ofetch.create({
+interface TrackListData {
+  songs: Song[]
+}
+
+const client = ofetch.create({
   baseURL: NCM_API,
-  timeout: 8000,
-  onResponseError({ error }) {
-    console.error(error)
-  },
+  timeout: REQUEST_TIMEOUT,
 })
 
-function parseSong(song: Song) {
+/** 网易云返回的封面是 http，统一升级为 https，否则 https 页面会被当作混合内容拦截 */
+function toHttps(url: string): string {
+  return url.replace(/^http:\/\//, 'https://')
+}
+
+function parseSong(song: Song): Song {
   return {
     id: song.id,
     name: song.name,
@@ -30,38 +42,53 @@ function parseSong(song: Song) {
     al: {
       id: song.al.id,
       name: song.al.name,
-      picUrl: `${song.al.picUrl.replace('http://', 'https://')}?param=128y128`,
+      picUrl: `${toHttps(song.al.picUrl)}?${COVER_QUERY}`,
     },
     dt: song.dt,
   }
 }
 
-export async function musicRank() {
-  if (!NCM_API)
-    return []
-
-  const url = `${NCM_API}/user/record?uid=${NCM_UID}&type=1`
-
-  const { data } = await fetcher<{ data: RankData }>(url).catch(() => ({ data: null }))
-
-  if (!data || !Array.isArray(data.weekData))
-    return []
-
-  return data.weekData.map(({ song, playCount, score }) => ({
-    ...parseSong(song),
-    playCount: playCount || 0,
-    score,
-  })).slice(0, 20)
+/** 失败时返回 null，调用方退回空列表，避免把异常抛进页面渲染 */
+async function request<T>(path: string): Promise<T | null> {
+  try {
+    return await client<T>(path)
+  }
+  catch (error) {
+    console.warn(`[music] 请求网易云接口失败：${path}`, error)
+    return null
+  }
 }
 
-export async function musicLikes() {
+export async function musicRank(): Promise<SongRecord[]> {
   if (!NCM_API)
     return []
 
-  const { data } = await fetcher<{ data: { songs: Song[] } }>('/playlist/track/all?id=2648568306&limit=20').catch(() => ({ data: null }))
+  const payload = await request<{ data: RecordData | null }>(
+    `/user/record?uid=${NCM_UID}&type=1`,
+  )
 
-  if (!data || !Array.isArray(data.songs))
+  const weekData = payload?.data?.weekData
+  if (!Array.isArray(weekData))
     return []
 
-  return data.songs.map(parseSong)
+  return weekData.slice(0, RANK_LIMIT).map(({ song, playCount, score }) => ({
+    ...parseSong(song),
+    playCount: playCount ?? 0,
+    score,
+  }))
+}
+
+export async function musicLikes(): Promise<SongRecord[]> {
+  if (!NCM_API)
+    return []
+
+  const payload = await request<{ data: TrackListData | null }>(
+    `/playlist/track/all?id=${LIKED_PLAYLIST_ID}&limit=${RANK_LIMIT}`,
+  )
+
+  const songs = payload?.data?.songs
+  if (!Array.isArray(songs))
+    return []
+
+  return songs.map(parseSong)
 }
