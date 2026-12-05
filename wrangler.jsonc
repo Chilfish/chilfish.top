@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "chilfish-top",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist/client",
+    "binding": "ASSETS"
+  },
+  "images": {
+    "binding": "IMAGES"
+  },
+  "vars": {
+    "NCM_API": "https://ncmm.chilfish.top",
+    "NCM_UID": "1533509979"
+  },
+  "observability": {
+    "enabled": true
+  }
+}

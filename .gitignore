@@ -16,21 +16,18 @@ pnpm-debug.log*
 # environment variables
 .env
 .env.production
+.dev.vars
 
 # macOS-specific files
 .DS_Store
-.vercel/
-
-.vercel
 
 auto-imports.d.ts
 # temp/
 
 .obsidian/
 
-.vercel
 .idea/
 .wrangler
-
-.vercel
 .commandcode/settings.json
+temp/scratch/
+.vercel/output/

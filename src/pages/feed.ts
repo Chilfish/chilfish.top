@@ -27,7 +27,7 @@ export const GET: APIRoute = async (context) => {
       })),
   )
 
-  return rss({
+  const response = await rss({
     title: 'Chilfish’s Blog',
     description: 'Chilfish’s Blog',
     site: context.site!,
@@ -38,4 +38,7 @@ export const GET: APIRoute = async (context) => {
   <userId>41455408951018496</userId>
 </follow_challenge>`,
   })
+
+  response.headers.set('Cache-Control', 'public, max-age=86400')
+  return response
 }

@@ -125,18 +125,28 @@ bun run build      # 生产构建（astro build）
 
 ## 发布流程
 
-chilfish.top 部署到 Vercel（`vercel.json` 已配置）：
+chilfish.top 部署到 **Cloudflare Workers**（`wrangler.jsonc` 已配置，Astro `@astrojs/cloudflare` adapter）：
 
-### 常规部署
+### 常规部署（CI，推荐）
 
-- `main` 分支推送自动触发 Vercel 部署（Previews + Production）
+Workers Builds 直连 Git：仓库 push 自动构建 + 部署，无需工作流文件。
+
+- Cloudflare Dashboard → Workers & Pages → `chilfish-top` → **Settings → Build** → **Connect** GitHub repo
+- 生产分支 `main`；**Build command**：`bun run build`；**Deploy command**：默认 `npx wrangler deploy`（可改 `bunx wrangler deploy`）
+- 构建环境变量 `NCM_API` / `NCM_UID` 在 Build 设置里配置（构建期烘焙，见 [迁移文档 §4](../planning/cloudflare-migration.md)）
+
+### 手动部署
+
+```bash
+bun run deploy   # astro build && wrangler deploy
+```
 
 ### 里程碑发布（按需）
 
 1. 从 `main` 创建 `release/x.y.z` 分支（或直接 main）
 2. 更新 `CHANGELOG.md`（Unreleased → 版本节）
 3. 更新 `docs/README.md` 索引
-4. Merge 到 `main` → Vercel Production 部署
+4. Merge 到 `main` → Workers Builds Production 部署
 5. 打 Tag：`git tag v0.1.0 && git push --tags`
 6. GitHub Release：`gh release create v0.1.0 --generate-notes`
 
