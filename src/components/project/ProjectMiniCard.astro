@@ -15,7 +15,7 @@ const hasRepoLink = project.repo && project.repo !== project.url
 
 <Card className="group relative gap-1.5 p-4 trans-all bg-hover">
   <div class="flex items-center gap-2">
-    <span class="truncate font-medium">{ project.name }</span>
+    <span class="font-medium leading-snug">{ project.name }</span>
     <span class="ml-auto flex shrink-0 items-center gap-2">
       { hasRepoLink && (
         <a
@@ -37,7 +37,7 @@ const hasRepoLink = project.repo && project.repo !== project.url
     </span>
   </div>
 
-  <p class="line-clamp-2 m-0 text-sm text-muted-foreground">
+  <p class="m-0 text-sm leading-relaxed text-muted-foreground">
     { project.description }
   </p>
 
@@ -46,6 +46,6 @@ const hasRepoLink = project.repo && project.repo !== project.url
     target="_blank"
     rel="noopener noreferrer"
     aria-label={`打开 ${project.name}`}
-    class="card-overlay z-0 rounded-2xl focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+    class="card-overlay z-0 rounded-xl focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
   />
 </Card>

@@ -3,13 +3,13 @@ import type { PostSchema } from '~/content.config'
 import type { Post, PrevNext } from '~/types'
 import BackToTop from '@cp/common/BackToTop.astro'
 import Image from '@cp/common/Image.astro'
-import PagesNav from '@cp/common/PagesNav.astro'
 import AdjacentPosts from '@cp/post/AdjacentPosts.astro'
 import ImageLightbox from '@cp/post/ImageLightbox.astro'
 import PostMeta from '@cp/post/PostMeta.astro'
 import PostTags from '@cp/post/PostTags.astro'
 import TableOfContent from '@cp/post/TableOfContent'
 import { Alert } from '@cp/ui/alert'
+import { Clock } from '@lucide/astro'
 
 import { render } from 'astro:content'
 import { formatDate, MONTH } from '~/utils/date'
@@ -24,7 +24,7 @@ interface Props {
 const { post, next, prev } = Astro.props
 
 /**
- * 获取分类，如果是再根目录下的文章，返回 collection
+ * 获取分类，如果是在根目录下的文章，返回 collection
  * 否则返回第一个 slug，即文件夹名
  */
 function category() {
@@ -37,7 +37,6 @@ function category() {
 
 const {
   title,
-  author,
   date,
   maxDepthTOC,
   tags,
@@ -51,75 +50,104 @@ const {
 } = await render(post)
 
 const frontmatter = remarkPluginFrontmatter as PostSchema
+const isStale = Date.now() - date.valueOf() > 4 * MONTH && !tags.includes('diary')
+
+const tocItems = headings.filter(heading => heading.depth <= (maxDepthTOC || 3))
 ---
 
 <Layout
   {...frontmatter}
-  class="relative mx-auto"
+  class="mx-auto"
 >
-  <section
+  <div
     id="page-top"
-    class="flex px-4 sm:px-12"
+    class="mx-auto w-full max-w-[1120px] px-4 pb-16 sm:px-6"
   >
-    <AdjacentPosts
-      type={post.collection}
-      slug={post.id}
-    />
-
-    <main
-      class="w-full md:mx-10 md:w-[63.33%]"
-    >
-      <article>
-        <PostMeta
-          {...frontmatter}
-          author={author!}
-          date={date!}
-          category={category()}
-        />
-
-        { Date.now() - date.valueOf() > 4 * MONTH && !tags.includes('diary') && (
-          <Alert
-            variant="warning"
-            className="mt-4"
-          >
-            本文发布于 {formatDate(date)}，内容可能已过时。
-          </Alert>
-        )}
-
-        { cover && (
-          <Image
-            src={cover}
-            alt={title}
-            width={1200}
-            height={630}
-            class="h-64 w-full rounded-lg object-cover object-[top_center] transition-[height] sm:h-96"
+    <div class="flex gap-12">
+      <main class="min-w-0 flex-1">
+        <article class="mx-auto max-w-[68ch]">
+          <PostMeta
+            {...frontmatter}
+            category={category()}
           />
-        )}
 
-        <Content />
+          { isStale && (
+            <Alert
+              variant="warning"
+              className="mb-8"
+            >
+              <Clock aria-hidden="true" />
+              <span>本文发布于 {formatDate(date)}，内容可能已过时。</span>
+            </Alert>
+          )}
 
-        <PostTags
-          class="mt-4"
-          tags={tags}
+          { cover && (
+            <Image
+              src={cover}
+              alt={title}
+              width={1200}
+              height={630}
+              class="mb-8 aspect-[16/9] w-full rounded-xl border border-border object-cover object-top"
+            />
+          )}
+
+          { tocItems.length > 1 && (
+            <details class="mb-8 rounded-xl border border-border px-4 py-3 lg:hidden">
+              <summary class="cursor-pointer text-sm font-medium text-foreground">
+                本页目录
+              </summary>
+              <ul class="mt-3 flex flex-col gap-1">
+                {tocItems.map(heading => (
+                  <li>
+                    <a
+                      href={`#${heading.slug}`}
+                      class:list={[
+                        'block py-1 text-sm leading-snug text-muted-foreground transition-colors hover:text-foreground',
+                        heading.depth === 3 && 'pl-4',
+                        heading.depth === 4 && 'pl-8',
+                        heading.depth >= 5 && 'pl-12',
+                      ]}
+                    >
+                      {heading.text}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+
+          <Content />
+
+          <footer class="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-6">
+            <PostTags tags={tags} />
+            <a
+              href="#page-top"
+              class="text-xs text-muted-foreground transition-colors hover:text-foreground"
+            >
+              回到顶部
+            </a>
+          </footer>
+        </article>
+
+        <div class="mx-auto mt-4 max-w-[68ch]">
+          <AdjacentPosts prev={prev} next={next} />
+        </div>
+
+        <section class="mx-auto mt-12 max-w-[68ch]">
+          <h2 class="text-sm font-semibold text-foreground">评论</h2>
+          <div class="giscus mt-4"></div>
+        </section>
+      </main>
+
+      { headings.length > 0 && (
+        <TableOfContent
+          headers={headings}
+          maxDeep={maxDepthTOC || 3}
+          client:idle
         />
-      </article>
-
-      <PagesNav
-        prev={prev}
-        next={next}
-      />
-
-      <div class="giscus mt-12"></div>
-    </main>
-
-    { headings.length > 0 && (
-      <TableOfContent
-        headers={headings}
-        maxDeep={maxDepthTOC || 4}
-        client:idle
-      />
-    )}
-  </section>
+      )}
+    </div>
+  </div>
 
   <ImageLightbox />
   <BackToTop />
