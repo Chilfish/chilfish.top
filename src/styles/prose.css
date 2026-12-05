@@ -214,6 +214,8 @@ article .astro-code {
   padding: 1rem 1.15rem;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
+  background: var(--code);
+  color: var(--shiki-light);
   font-family: var(--font-mono);
   font-size: 0.8125rem;
   line-height: 1.7;
@@ -227,11 +229,17 @@ article .astro-code {
   }
 }
 
-/* 浅色主题在前，深色由 .dark 覆盖每个 token 的 --shiki-dark */
-.dark article .astro-code,
+/* Shiki 只写 --shiki-light / --shiki-dark 变量，颜色由这里按主题切换 */
+article .astro-code span {
+  color: var(--shiki-light);
+}
+
+.dark article .astro-code {
+  color: var(--shiki-dark);
+}
+
 .dark article .astro-code span {
   color: var(--shiki-dark);
-  background-color: var(--shiki-dark-bg);
 }
 
 article .astro-code code {

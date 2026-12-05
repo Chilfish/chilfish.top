@@ -60,7 +60,8 @@ export default defineConfig({
       hastPlugins,
       features: { rawHtml: true },
     }),
-    // Astro 内置 Shiki：双主题输出 --shiki-dark 变量，由 .dark 类切换
+    // Astro 内置 Shiki：双主题只输出 --shiki-light* / --shiki-dark* 变量，
+    // 不写内联颜色，明暗完全由 prose.css 按 .dark 切换
     syntaxHighlight: {
       type: 'shiki',
     },
@@ -69,7 +70,7 @@ export default defineConfig({
         light: 'vitesse-light',
         dark: 'vitesse-dark',
       },
-      defaultColor: 'light',
+      defaultColor: false,
       transformers: [
         transformerNotationDiff(),
         transformerNotationHighlight(),
