@@ -1,15 +1,32 @@
 ---
+import BrandIcon from '@cp/common/BrandIcon.astro'
 import Image from '@cp/common/Image.astro'
 import Projects from '@cp/Projects.astro'
 import Socials from '@cp/Socials.astro'
 import Layout from '@layouts/Layout.astro'
+import { siSinaweibo, siX } from 'simple-icons'
 
 export const prerender = true
 
 const now = [
-  { label: '在写', value: 'Astro + React 的重构笔记' },
-  { label: '在折腾', value: '微博、推文的存档工具' },
-  { label: '在听', value: 'millisage / 夢限大みゅーたいぷ' },
+  { label: '在做', value: '梦限大直播数据台', href: 'https://ymmt.chilfish.top' },
+  { label: '在推', value: '夢限大みゅーたいぷ', href: '/about' },
+  { label: '在听', value: '邦多利 Live 现场曲', href: '/music' },
+]
+
+const feeds = [
+  {
+    name: '微博',
+    href: 'https://weibo.com/chilfish',
+    icon: siSinaweibo,
+    note: '一天六七条，日常和内心基本都在这',
+  },
+  {
+    name: 'X',
+    href: 'https://twitter.com/chilfish_',
+    icon: siX,
+    note: '日语碎碎念、现地 repo 与半成品想法',
+  },
 ]
 ---
 
@@ -26,11 +43,12 @@ const now = [
         </h1>
 
         <p class="mt-4 max-w-[34ch] text-xl leading-snug text-foreground sm:text-2xl">
-          前端开发者，偶尔写点开源工具。
+          前端开发者。写存档工具，看管人。
         </p>
 
         <p class="mt-5 max-w-[58ch] text-sm leading-relaxed text-muted-foreground">
-          喜欢折腾一堆东西，热爱开源与帮忙，但很懒：很多项目都是心血来潮全身心投入，然后没了后续。
+          赛博仓鼠一只：看到喜欢的就想存下来。
+          微博、推文、直播弹幕、生肉字幕，最后都变成能翻回去看的本地档案。
         </p>
 
         <Socials class="mt-7" />
@@ -46,12 +64,47 @@ const now = [
       />
     </section>
 
-    <section class="border-y border-border">
+    <section aria-labelledby="feeds-heading" class="border-y border-border py-6">
+      <h2 id="feeds-heading" class="text-xs tracking-wide text-muted-foreground">
+        日常都在微博和 X
+      </h2>
+      <p class="mt-2 max-w-[60ch] text-sm leading-relaxed text-foreground">
+        这里只有写下来的长文和整理好的档案。真正每天在想什么、在推什么，都在下面。
+      </p>
+      <ul class="mt-4 grid gap-px sm:grid-cols-2">
+        {feeds.map(({ name, href, icon, note }) => (
+          <li>
+            <a
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="group flex items-center gap-3 rounded-md bg-card px-4 py-3 transition-colors hover:bg-accent/50"
+            >
+              <BrandIcon icon={icon} class="size-5 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground" />
+              <span class="flex flex-col gap-0.5">
+                <span class="text-sm font-medium text-foreground">{name}</span>
+                <span class="text-xs leading-relaxed text-muted-foreground">{note}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="border-b border-border py-6">
       <dl class="grid gap-px sm:grid-cols-3">
-        {now.map(({ label, value }) => (
+        {now.map(({ label, value, href }) => (
           <div class="flex flex-col gap-1.5 bg-card px-4 py-4 sm:px-5">
             <dt class="text-xs tracking-wide text-muted-foreground">{label}</dt>
-            <dd class="text-sm leading-snug text-foreground">{value}</dd>
+            <dd class="text-sm leading-snug">
+              <a
+                href={href}
+                class="text-foreground underline decoration-border decoration-1 underline-offset-4 transition-colors hover:text-primary hover:decoration-primary"
+                {...(href.startsWith('http') && { target: '_blank', rel: 'noopener noreferrer' })}
+              >
+                {value}
+              </a>
+            </dd>
           </div>
         ))}
       </dl>
@@ -60,69 +113,5 @@ const now = [
     <div class="mt-16">
       <Projects />
     </div>
-
-    <section class="mt-16 grid gap-8 border-t border-border pt-8 sm:grid-cols-[1fr_15rem] sm:gap-14">
-      <div class="max-w-[64ch]">
-        <h2 class="text-2xl font-semibold tracking-tight text-foreground">关于</h2>
-        <div class="mt-4 flex flex-col gap-3 text-sm leading-relaxed text-foreground">
-          <p>
-            立志成为烤肉桑的一员，欢迎来
-            <a
-              class="link"
-              href="https://space.bilibili.com/259486090"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              b 站
-            </a>
-            看看。
-          </p>
-          <p>
-            日常很多絮絮叨叨的都在
-            <a
-              class="link"
-              href="https://weibo.com/chilfish"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              微博
-            </a>
-            里以日均六七条发电着。
-          </p>
-          <p>
-            JRock 是目前的最爱，迷幻于数摇和 BanG Dream! 中，
-            <a class="link" href="/music">/music</a>
-            是最近在听。
-          </p>
-          <p>
-            还想了解更多，可以看
-            <a class="link" href="/about">关于页</a>
-            。
-          </p>
-        </div>
-      </div>
-
-      <nav aria-label="站点导航" class="text-sm">
-        <ul class="flex flex-col gap-2">
-          {[
-            { href: '/blog', label: 'Blogs', note: '长文' },
-            { href: '/note', label: 'Notes', note: '速记' },
-            { href: '/archives', label: 'Timeline', note: '归档' },
-            { href: '/tags', label: 'Tags', note: '标签' },
-            { href: '/about', label: 'About', note: '关于' },
-          ].map(({ href, label, note }) => (
-            <li class="flex items-baseline justify-between gap-3 border-b border-border pb-2">
-              <a
-                href={href}
-                class="text-foreground transition-colors hover:text-primary"
-              >
-                {label}
-              </a>
-              <span class="text-xs text-muted-foreground">{note}</span>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    </section>
   </main>
 </Layout>
