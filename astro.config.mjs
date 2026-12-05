@@ -16,7 +16,7 @@ const isNode = process.env.IS_NODE === 'TRUE'
 
 const adapter = isNode
   ? node({ mode: 'standalone' })
-  : cloudflare()
+  : cloudflare({ prerenderEnvironment: 'node' })
 
 // 路由缓存提供者必须与平台一致：Cloudflare 走边缘 CDN 缓存，node 用进程内内存
 const cache = isNode
@@ -42,11 +42,10 @@ export default defineConfig({
   // 预渲染产物 URL 冲突由警告升级为构建失败
   prerenderConflictBehavior: 'error',
   // 缓存策略集中声明，取代路由内手写 Cache-Control 响应头
+  // `/feed` 为预渲染静态产物，缓存由 public/_headers 声明
   routeRules: {
     // 外部接口数据，按天缓存并在过期后后台回源
     '/music': { maxAge: 86400, swr: 3600 },
-    // RSS 内容随构建更新，长缓存即可
-    '/feed': { maxAge: 86400, swr: 3600 },
   },
   // 全站未使用 sessions，关闭以避免 Cloudflare 额外 provision KV
   session: false,

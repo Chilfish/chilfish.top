@@ -14,7 +14,7 @@
     "start": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "deploy": "astro build && wrangler deploy",
+    "deploy": "IS_NODE=FALSE astro build && wrangler deploy",
     "astro": "astro",
     "lint": "eslint .",
     "check": "astro check",

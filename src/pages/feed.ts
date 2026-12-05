@@ -8,6 +8,8 @@ import { getPosts, postHref } from '~/utils'
 const EXCLUDED_TAGS = new Set(['forks'])
 const FEED_LIMIT = 15
 
+export const prerender = true
+
 export const GET: APIRoute = async (context) => {
   const blogs = await getPosts('blog')
 
@@ -37,6 +39,5 @@ export const GET: APIRoute = async (context) => {
 </follow_challenge>`,
   })
 
-  context.cache.set({ maxAge: 86400, swr: 3600 })
   return response
 }
