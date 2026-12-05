@@ -5,7 +5,7 @@
 ## 前置条件
 
 - **[Bun](https://bun.sh/)**（推荐）或 Node.js 22+
-- 一个 Vercel 账号（用于部署）
+- 一个 Cloudflare 账号（用于部署）
 
 ## 快速开始
 
@@ -28,6 +28,9 @@ bun run check
 
 # Lint
 bun run lint
+
+# 单元测试
+bun run test
 ```
 
 ## 项目结构
@@ -36,7 +39,7 @@ bun run lint
 chilfish.top/
 ├── src/
 │   ├── content/            # 内容集合（blog/、note/，Markdown）
-│   ├── pages/              # 页面路由（Astro 静态生成）
+│   ├── pages/              # 页面路由（混合渲染，静态页 prerender）
 │   ├── layouts/            # 布局（Layout / PostDetails / BlogListLayout）
 │   ├── components/         # common/、post/、music/、ui/（.astro + .tsx island）
 │   ├── lib/                # cn() 类名合并
@@ -98,12 +101,12 @@ docs: adopt Float documentation structure
 - 所有函数参数和返回值必须有类型注解
 - 避免 `any`；必要时用 `unknown` + 类型守卫
 
-### Astro / Vue
+### Astro / React
 
-- **静态展示组件用 `.astro`**；交互组件（评论 / TOC / 图片预览）用 `.vue` island
+- **静态展示组件用 `.astro`**；需要客户端交互的用 `.tsx` island（当前仅 TOC）；评论 / 灯箱 / 暗色切换用 `.astro` 内联脚本
 - Astro 组件用 `interface Props` 显式声明 props
-- Vue 组件用 `defineProps<T>()` / `defineEmits`，`window`/`document` 访问放 `onMounted`
-- 组件文件 PascalCase（本项目既有约定）
+- React island 中 `window` / `document` 访问放 `useEffect`，并返回 cleanup
+- 组件文件 PascalCase（本项目既有约定），类名合并统一用 `cn()`（`~/lib/utils`）
 
 ### ESLint
 
@@ -131,12 +134,14 @@ bun run lint
 
 - [ ] 类型检查通过：`bun run check`
 - [ ] Lint 通过：`bun run lint`
+- [ ] 单元测试通过：`bun run test`
 - [ ] 构建成功：`bun run build`
 - [ ] 无硬编码色值
 - [ ] Dark Mode 兼容
-- [ ] 交互逻辑在 `.vue` island，而非 `.astro`
+- [ ] 交互逻辑在 `.tsx` island，而非 `.astro` 静态组件
 - [ ] 站点配置集中在 `src/constant/`，无页面内联重复
 - [ ] 内容文章 frontmatter 完整
+- [ ] 纯逻辑改动附带 Vitest 用例
 - [ ] UI 变更附带截图（浏览器实测）
 
 ### Commit 信息
@@ -147,7 +152,7 @@ bun run lint
 
 ## 测试指南
 
-当前项目尚未引入测试框架（Vitest 接入见 `docs/planning/backlog.md` A2）。引入后 `src/utils/`、`src/plugins/` 的纯函数优先补测试。
+Vitest 已接入（`vitest.config.ts` 用 `getViteConfig()` 继承 Astro 配置）。`src/utils/`、`src/plugins/` 的纯函数与解析管线优先补测试，命名 `methodName_condition_expectedResult()`。不做组件快照与 E2E。
 
 ## 文档
 
@@ -159,6 +164,7 @@ bun run lint
 ## 相关资源
 
 - [Astro 文档](https://docs.astro.build/)
-- [Vue 3 文档](https://vuejs.org/)
-- [UnoCSS 文档](https://unocss.dev/)
-- [astro-expressive-code](https://expressive-code.com/)
+- [React 文档](https://react.dev/)
+- [Tailwind CSS v4](https://tailwindcss.com/)
+- [Cloudflare Workers](https://developers.cloudflare.com/workers/)
+- [Astro 生态取舍](./docs/planning/astro-ecosystem.md)
