@@ -35,6 +35,12 @@ export const ProjectList: Project[] = [
     repo: `${githubHost}/NishioCalendar`,
   },
   {
+    name: 'yumemita-stream-dashboard',
+    description: '夢限大みゅーたいぷ 成员直播数据的可视化数据台',
+    url: 'https://ymmt.chilfish.top',
+    repo: `${githubHost}/yumemita-stream-dashboard`,
+  },
+  {
     name: 'bangdream-capture',
     description: 'BanG Dream! 截图搜寻器',
     url: 'https://bangdream-capture.chilfish.top',
@@ -55,6 +61,22 @@ export const ProjectList: Project[] = [
     name: 'scripts-online',
     description: '在线工具箱，把零散的命令行脚本变成点按钮就能跑的 Web UI',
     url: 'https://scripts.chilfish.top',
+  },
+  {
+    name: 'tweet-sdk',
+    description: 'X (Twitter) 推文抓取与数据增强 SDK，平台无关核心 + Node 适配器 + CLI',
+    url: `${githubHost}/tweet-sdk`,
+  },
+  {
+    name: 'weibo-sdk',
+    description: '用 TypeScript 读取微博公开数据的 SDK 与 CLI，支持归档、媒体下载与流式分页',
+    url: 'https://weibo-sdk.chilfish.top',
+    repo: `${githubHost}/weibo-sdk`,
+  },
+  {
+    name: 'NCMconverter',
+    description: '把网易云音乐的 .ncm 加密文件转成 mp3 / flac，保留元数据与封面',
+    url: `${githubHost}/NCMconverter`,
   },
   {
     name: 'CameraSync',
