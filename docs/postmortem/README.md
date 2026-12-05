@@ -16,16 +16,18 @@
 
 ### 1. Astro / 组件
 
-| 规则                                              | 踩坑次数    | 阈值 | 对策                                                                   |
-| ------------------------------------------------- | ----------- | ---- | ---------------------------------------------------------------------- |
-| 渲染期访问 `window` / `document`                  | 0（预登记） | 1    | 客户端脚本 / `useEffect`，见 code-style 禁止事项                       |
-| island props 传复杂对象（Date / 函数）            | 0（预登记） | 1    | 用序列化数据（ISO 字符串 / 纯对象）                                    |
-| `.astro` 中塞交互逻辑                             | 0（预登记） | 1    | 拆成 `.tsx` island                                                     |
-| 新增组件不兼容 dark mode                          | 0（预登记） | 1    | 复用语义 token，参考 `DarkToggle`                                      |
-| 预渲染页面中的 `Astro.redirect()` 被静默忽略      | 1（PM 001） | 1    | 调试残留一律移除；重定向只走 `[...all].ts`                             |
-| 元信息用未校验的日期构造（`new Date(undefined)`） | 1（PM 001） | 1    | 构造前校验有效性，无则不输出该字段                                     |
-| 按需路由手写 `Cache-Control` 当缓存用             | 1（本次）   | 1    | Cloudflare 上无效，改 `routeRules` + `Astro.cache.set()`               |
-| 缓存改动只在 dev 验证                             | 0（预登记） | 1    | dev 下 `cache.enabled` 为 false，须 build + preview 看 `x-astro-cache` |
+| 规则                                              | 踩坑次数    | 阈值 | 对策                                                                     |
+| ------------------------------------------------- | ----------- | ---- | ------------------------------------------------------------------------ |
+| 渲染期访问 `window` / `document`                  | 0（预登记） | 1    | 客户端脚本 / `useEffect`，见 code-style 禁止事项                         |
+| island props 传复杂对象（Date / 函数）            | 0（预登记） | 1    | 用序列化数据（ISO 字符串 / 纯对象）                                      |
+| `.astro` 中塞交互逻辑                             | 0（预登记） | 1    | 拆成 `.tsx` island                                                       |
+| 新增组件不兼容 dark mode                          | 0（预登记） | 1    | 复用语义 token，参考 `DarkToggle`                                        |
+| 预渲染页面中的 `Astro.redirect()` 被静默忽略      | 1（PM 001） | 1    | 调试残留一律移除；重定向只走 `[...all].ts`                               |
+| 元信息用未校验的日期构造（`new Date(undefined)`） | 1（PM 001） | 1    | 构造前校验有效性，无则不输出该字段                                       |
+| 按需路由手写 `Cache-Control` 当缓存用             | 1（本次）   | 1    | Cloudflare 上无效，改 `routeRules` + `Astro.cache.set()`                 |
+| 缓存改动只在 dev 验证                             | 0（预登记） | 1    | dev 下 `cache.enabled` 为 false，须 build + preview 看 `x-astro-cache`   |
+| 预渲染路由在 workerd 跑原生 / WASI 依赖           | 1（本次）   | 1    | 设 `prerenderEnvironment: 'node'`；运行期无解就改预渲染（ADR-014）       |
+| 构建脚本依赖外部环境变量（`IS_NODE` 等）          | 1（本次）   | 1    | 脚本内显式赋值，不继承 shell 残留（`deploy` 曾因此找不到 wrangler 配置） |
 
 ### 2. 内容与构建
 

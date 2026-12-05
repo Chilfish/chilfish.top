@@ -58,7 +58,7 @@
 
 | 项       | 结论                                                                     |
 | -------- | ------------------------------------------------------------------------ |
-| 框架     | Astro 7，混合渲染：除 `/music`、`/feed`、`[...all]` 外全部预渲染         |
+| 框架     | Astro 7，混合渲染：除 `/music`、`[...all]` 外全部预渲染（含 `/feed`）    |
 | 岛屿     | React 19，仅 `TableOfContent.tsx` 一个水合边界                           |
 | 样式     | Tailwind CSS v4，token 定义在 `src/styles/global.css`                    |
 | 组件     | coss-ui（Base UI + CVA）按需 vendored 到 `src/components/ui/`            |

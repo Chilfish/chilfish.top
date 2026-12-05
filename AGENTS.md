@@ -68,9 +68,9 @@ chilfish.top 是 Astro 静态优先站（混合渲染，`output: 'server'` + 显
 
 ### 渲染模式
 
-- 纯内容 / 静态页面必须 `export const prerender = true`（含 `index`、`archives`、`tags/index`、`sponsors`、`404`、`robots.txt`、`projects`、文章与分页）
-- 需要请求期数据（`/music`）、按需生成（`/feed`）或无限路径（`[...all]`）的保持默认按需渲染
-- 详见 [architecture.md](./docs/planning/architecture.md) ADR-006 / ADR-008
+- 纯内容 / 静态页面必须 `export const prerender = true`（含 `index`、`about`、`archives`、`tags/index`、`sponsors`、`404`、`robots.txt`、`projects`、`feed`、文章与分页）
+- 需要请求期数据（`/music`）或无限路径（`[...all]`）的保持默认按需渲染；`/feed` 因 workerd 的 WASI 限制改为预渲染（ADR-014）
+- 详见 [architecture.md](./docs/planning/architecture.md) ADR-006 / ADR-008 / ADR-014
 
 ### 样式
 
@@ -103,9 +103,9 @@ chilfish.top 是 Astro 静态优先站（混合渲染，`output: 'server'` + 显
        │    schema: postSchema (zod)
        │
        └─ 页面: src/pages/
-            预渲染：posts/[slug]、[type]/[...page]、tags/**、index、
-                    archives、sponsors、projects、404、robots.txt
-            按需：  music、feed、[...all].ts（→ redirects.ts）
+            预渲染：posts/[slug]、[type]/[...page]、tags/**、index、about、
+                    archives、sponsors、projects、404、robots.txt、feed
+            按需：  music、[...all].ts（→ redirects.ts）
 ```
 
 ### 关键文件层次
@@ -140,8 +140,8 @@ src/
    bun run build    # 生产构建
    ```
    - 构建绿灯不等于功能存在：端点 / 路由改动须**实际请求一次**（见 [postmortem/001](./docs/postmortem/001-silent-failure.md)）
-   - 产物级检查：`dist/` 有预期端点、HTML 无 `Invalid Date`、日志无调试输出
-   - 缓存改动须 build + preview 后看 `x-astro-cache` 是否为 `MISS` → `HIT`（dev 下不生效）
+   - 产物级检查：`dist/` 有预期端点、`dist/client/feed` 为 XML、`_headers` 规则存在、HTML 无 `Invalid Date`、日志无调试输出
+   - 缓存改动须 build + preview 后看 `x-astro-cache` 是否为 `MISS` → `HIT`（dev 下不生效）；预渲染产物看 `_headers`
    - CI（`.github/workflows/ci.yml`）对 `main` 与所有 PR 跑同一组检查
 5. **Commit**：遵循 Conventional Commits（见 [git-workflow.md](./docs/engineering/git-workflow.md)）
    ```
@@ -152,15 +152,16 @@ src/
 
 ## 常见反模式（禁止）
 
-| 反模式                                           | 正确做法                           | 说明     |
-| ------------------------------------------------ | ---------------------------------- | -------- |
-| 硬编码色值 / 内联样式                            | 复用 Tailwind 语义 token           | 样式收敛 |
-| `.astro` 里塞交互逻辑                            | 拆成 `.tsx` island                 | 组件边界 |
-| 各页面内联重复站点配置                           | 集中到 `src/constant/`             | 单一来源 |
-| 绕过 `src/plugins/` 写一次性解析逻辑             | 插件化到 `src/plugins/`            | 内容管线 |
-| 引入 react-router 做客户端路由                   | 静态 `<a>` 导航                    | 静态站   |
-| `draft: true` 未去除就合并                       | 发布前去掉 draft                   | 内容发布 |
-| `--no-verify` 跳过 git hooks                     | 修复 lint 问题后正常提交           | 门禁     |
-| 弃用功能以注释形式留存                           | 直接删除（git 历史可追溯）         | 死代码   |
-| 调试 `Astro.redirect()` / `console.log` 留在路由 | 用完即删；重定向只走 `[...all].ts` | 静默失效 |
-| 端点未 `export`（如 `const _GET`）               | `export const GET` 并实测请求      | 静默失效 |
+| 反模式                                           | 正确做法                           | 说明         |
+| ------------------------------------------------ | ---------------------------------- | ------------ |
+| 硬编码色值 / 内联样式                            | 复用 Tailwind 语义 token           | 样式收敛     |
+| `.astro` 里塞交互逻辑                            | 拆成 `.tsx` island                 | 组件边界     |
+| 各页面内联重复站点配置                           | 集中到 `src/constant/`             | 单一来源     |
+| 绕过 `src/plugins/` 写一次性解析逻辑             | 插件化到 `src/plugins/`            | 内容管线     |
+| 引入 react-router 做客户端路由                   | 静态 `<a>` 导航                    | 静态站       |
+| `draft: true` 未去除就合并                       | 发布前去掉 draft                   | 内容发布     |
+| `--no-verify` 跳过 git hooks                     | 修复 lint 问题后正常提交           | 门禁         |
+| 弃用功能以注释形式留存                           | 直接删除（git 历史可追溯）         | 死代码       |
+| 调试 `Astro.redirect()` / `console.log` 留在路由 | 用完即删；重定向只走 `[...all].ts` | 静默失效     |
+| 端点未 `export`（如 `const _GET`）               | `export const GET` 并实测请求      | 静默失效     |
+| 请求期跑 workerd 不支持的 WASI / 原生模块        | 该路由改 `prerender`（ADR-014）    | workerd 限制 |

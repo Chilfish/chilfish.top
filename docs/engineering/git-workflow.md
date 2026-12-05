@@ -1,6 +1,6 @@
 # Git 开发流程
 
-**项目**: chilfish.top | **最后更新**: 2026-08-09
+**项目**: chilfish.top | **最后更新**: 2026-12-06
 
 ## 分支模型
 
@@ -117,7 +117,7 @@ bun run build      # 生产构建（astro build）
 - [ ] 内容文章 frontmatter 完整（title + date 必填）
 - [ ] Dark mode 兼容
 - [ ] 纯逻辑改动附带 Vitest 用例
-- [ ] 按需路由缓存走 `routeRules` / `Astro.cache.set()`，未手写 `Cache-Control`
+- [ ] 按需路由缓存走 `routeRules` / `Astro.cache.set()`，未手写 `Cache-Control`；预渲染产物（`/feed`、`/_astro/*`）的缓存写在 `public/_headers`
 - [ ] UI 变更附带截图（浏览器实测）
 - [ ] 相关文档已更新；新 Bug 模式写 postmortem
 
@@ -141,8 +141,11 @@ Workers Builds 直连 Git：仓库 push 自动构建 + 部署，无需工作流�
 ### 手动部署
 
 ```bash
-bun run deploy   # astro build && wrangler deploy
+bun run deploy   # IS_NODE=FALSE astro build && wrangler deploy
 ```
+
+> 脚本显式设 `IS_NODE=FALSE`。若 shell 里残留 `IS_NODE=TRUE`，构建会走 node 适配器、
+> 不产出 `dist/server/wrangler.json`，`wrangler deploy` 报「redirected configuration path 不存在」（ADR-014）。
 
 ### 里程碑发布（按需）
 

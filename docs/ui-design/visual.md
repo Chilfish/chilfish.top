@@ -40,7 +40,7 @@
 | `destructive`                  | `red-500`                                | `red-500` 90% + 白              | 删除、错误             |
 | `destructive-foreground`       | `red-700`                                | `red-400`                       | 危险操作文字与图标     |
 | `info` / `success` / `warning` | `blue-500` / `emerald-500` / `amber-500` | 同左                            | 状态色                 |
-| `code` / `code-foreground`     | `white` / `foreground`                   | `background` 98% / `foreground` | 行内代码背景与文字     |
+| `code` / `code-foreground`     | `white` / `foreground`                   | `background` 98% / `foreground` | 行内代码与代码块背景   |
 
 完整值见 [`src/styles/global.css`](../../src/styles/global.css)。新增颜色：先加 CSS 变量，再在 `@theme inline` 映射，最后在组件里引用。
 
@@ -59,10 +59,11 @@
 </div>
 ```
 
-- 浅色与深色由 `.dark` 下的变量切换，组件里**不写** `dark:` 来覆盖颜色。唯一允许的例外是需要随主题换图的资源。
+- 浅色与深色由 `.dark` 下的变量切换，组件里**不写** `dark:` 来覆盖颜色。唯一允许的例外是需要随主题换图的资源（代码块 token 由 `prose.css` 按 `.dark` 切 `--shiki-dark`，同属此列）。
 - 状态同时用文字或图标表达，颜色只作辅助。
 - `primary` 与白色对比约 3:1，适合链接、图形与焦点环；正文字号需要更高对比时用 `foreground`。
 - 正文段落用 `text-foreground`，说明性文字用 `text-muted-foreground`，不要用更浅的灰。
+- 正文式行内链接用 `class="link"`（`global.css` 的 `@utility link`）：继承文字色 + 主色 55% 下划线，hover 转主色。站内导航/按钮类链接不用它。
 
 ## 2. 字体
 

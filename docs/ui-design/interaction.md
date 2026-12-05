@@ -53,7 +53,7 @@
 
 ## 5. SSR 与 hydration
 
-- 除 `/music`、`/feed`、`[...all]` 外全部 `prerender = true`；构建期取数，运行时零请求。
+- 除 `/music`、`[...all]` 外全部 `prerender = true`（含 `/feed`，见 ADR-014）；构建期取数，运行时零请求。
 - 渲染期间**不读取** `window` / `document` / `localStorage` / `matchMedia`。
 - 主题首帧由 `Layout.astro` 的 `is:inline` 脚本在 `<body>` 前写入，避免 FOUC；切换由 `DarkToggle.astro` 负责，两者共用 `light` / `dark` 两个类与 `theme` 存储键。
 - 主题变化通过 `CustomEvent('theme-change')` 广播，giscus 评论据此同步 iframe 主题。

@@ -1,6 +1,6 @@
 # 发布清单
 
-**项目**: chilfish.top | **最后更新**: 2026-12-05
+**项目**: chilfish.top | **最后更新**: 2026-12-06
 
 ## 1. 验证门禁
 
@@ -23,11 +23,12 @@ bun run build      # 生产构建
 
 构建通过不能证明功能存在（[PM 001](../postmortem/001-silent-failure.md)），需核对产物：
 
-- [ ] `dist/` 中存在预期端点（`/feed` 等），而非只有 sitemap
+- [ ] `dist/client/feed` 存在且为 XML（`/feed` 已预渲染，ADR-014）
+- [ ] `dist/client/_headers` 含 `/feed` 与 `/_astro/*` 的缓存规则
 - [ ] `dist/client/**/*.html` 中无 `Invalid Date`、无 `content="undefined"`
 - [ ] 构建日志无遗留调试输出
 - [ ] 按需路由至少实测一次（`IS_NODE=TRUE bun run build` + `bun run preview`）
-- [ ] 缓存生效：同一按需路由请求两次，`x-astro-cache` 应为 `MISS` → `HIT`（dev 下不生效）
+- [ ] 缓存生效：`/music` 请求两次，`x-astro-cache` 应为 `MISS` → `HIT`（dev 下不生效）
 
 ## 2. 功能冒烟
 
@@ -41,9 +42,9 @@ bun run build      # 生产构建
 - [ ] **音乐页** `music.astro`：歌单 / 歌曲数据（`fetchMusic`）正常
 - [ ] **Sponsors / 404**：页面渲染正常
 - [ ] **重定向**：`redirects.ts` 中已知路径跳转正确
-- [ ] **暗色模式**：`DarkToggle` 切换，新增组件明暗均正常
+- [ ] **暗色模式**：`DarkToggle` 切换，新增组件明暗均正常；文章代码块配色与背景正确（Shiki `defaultColor: false`，无白底浅字或黑条）
 - [ ] **SEO**：`robots.txt`、sitemap 生成正确；文章页 `article:published_time` 为 ISO 时间
-- [ ] **订阅** `/feed`：返回 `200` + `application/xml`，条目链接为绝对地址（`https://chilfish.top/posts/<slug>/`）
+- [ ] **订阅** `/feed`：返回 `200` + `application/xml`，条目链接为绝对地址（`https://chilfish.top/posts/<slug>/`），响应头含 `Cache-Control: public, max-age=86400`
 - [ ] 图片懒加载与预览（`ImagePreview`）正常
 
 ## 3. 内容一致性

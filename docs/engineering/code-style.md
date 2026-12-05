@@ -1,6 +1,6 @@
 # 代码规范
 
-**项目**: chilfish.top | **最后更新**: 2026-08-09
+**项目**: chilfish.top | **最后更新**: 2026-12-06
 
 ## TypeScript / Astro / React 风格
 
@@ -73,6 +73,7 @@ import { SITE } from '@/constant/config'
 - 全局 token、`@utility` 兼容层在 `src/styles/global.css`；文章排版在 `src/styles/prose.css`
 - Dark mode 由 `.dark` 类切换；不要写 `dark:` 覆盖颜色，token 已随主题变化
 - coss-ui 组件放 `src/components/ui/`，按需引入，不要整包安装
+- 正文式行内链接用 `global.css` 的 `link` utility（`class="link"`），视觉与 `article a` 同一套；不要在页面里手拼下划线类
 - 圆角按角色分档（`rounded-md` / `lg` / `xl` / `2xl`），不要全站一个值
 - 交互过渡动画 150-300ms
 - 移动端优先，再用 `sm:` / `md:` / `lg:` 增强
@@ -80,7 +81,7 @@ import { SITE } from '@/constant/config'
 ## 内容约定
 
 - 博客 / 笔记 frontmatter 遵循 [AGENTS.md](../../AGENTS.md) 中的 `postSchema`（title + date 必填）
-- Markdown 语法高亮 / 增强统一由 `astro-expressive-code` 处理，不手动内联 `<pre>` 样式
+- 代码高亮由 Astro 内置 Shiki 处理（`astro.config.mjs` 的 `syntaxHighlight` + `shikiConfig`），不手动内联 `<pre>` 样式；配色规则在 `prose.css`，不写 `dark:` 覆盖
 - 图片增强走 `src/plugins/image.ts`（satteri hast 插件），不在文章中写死宽高/样式
 
 ## 测试规范
@@ -102,7 +103,7 @@ describe('formatDate', () => {
 - **纯函数优先**：`src/utils/`、`src/plugins/` 的纯函数全部可独立测试，零 mock 成本
 - **Fakes over Mocks**：避免 mock 语义漂移
 - 测试文件与源码同目录：`*.test.ts`
-- **覆盖范围**：utils 纯函数 + Markdown 解析管线（断言输出 HTML 片段）；不做组件快照与 E2E
+- **覆盖范围**：utils 纯函数 + Markdown 解析管线（断言输出 HTML 片段）+ 站点常量格式（`constant/redirects.test.ts`）；不做组件快照与 E2E
 
 ### 命令
 
