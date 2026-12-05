@@ -1,45 +1,46 @@
 ---
-import { Link, PiggyBank } from '@lucide/astro'
-import { SponsorList } from '~/constant'
+import type { Sponsor } from '~/constant'
+
+interface Props {
+  items: Sponsor[]
+}
+
+const { items } = Astro.props
 ---
 
-<div class="container">
-  <header class="my-4">
-    <h2 class="text-2xl font-bold">赞助列表</h2>
-  </header>
-
-  <div class="grid grid-cols-1 gap-2 lg:grid-cols-3 md:grid-cols-2">
-    {SponsorList.map(sponsor => (
-      <div class="relative overflow-hidden border-2 rounded-xl transition-all duration-300 hover:scale-[1.02] hover:shadow-lg">
-        <div class="flex flex-col gap-2 p-2">
-          <div class="flex flex-col flex-wrap justify-between gap-2">
-            <h3 class="font-medium tracking-tight">@{sponsor.name}</h3>
-            <time class="text-sm">{sponsor.time}</time>
-          </div>
-
+<ul class="divide-y divide-border border-t border-border">
+  {items.map(sponsor => (
+    <li class="grid gap-1 py-4 sm:grid-cols-[1fr_auto] sm:items-baseline sm:gap-6">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h3 class="text-sm font-medium text-foreground">@{sponsor.name}</h3>
+          <time class="text-xs tabular-nums text-muted-foreground">{sponsor.time}</time>
           <a
             href={sponsor.project.url}
             target="_blank"
-            class="inline-flex items-center gap-1 text-sm text-primary/90 transition-colors hover:text-primary"
+            rel="noopener noreferrer"
+            class="text-xs text-muted-foreground transition-colors hover:text-primary"
           >
-            项目：
-            <Link class="h-4 w-4 transition-transform group-hover:rotate-12" />
             {sponsor.project.name}
           </a>
-
-          <div class="mt-auto pt-2">
-            <div class="flex items-center justify-between rounded-lg bg-primary/8 px-4 py-3 backdrop-blur-sm">
-              <div class="flex items-center gap-2">
-                <PiggyBank class="h-5 w-5 text-primary/90" />
-                <span class="text-sm font-medium">赞助金额</span>
-              </div>
-              <span class="text-primary font-semibold">
-                ￥{sponsor.amount.toFixed(2)}
-              </span>
-            </div>
-          </div>
         </div>
+
+        {sponsor.message && (
+          <p class="mt-1 text-sm leading-relaxed text-muted-foreground">
+            “{sponsor.message}”
+          </p>
+        )}
+
+        {sponsor.reply && (
+          <p class="mt-1 text-xs leading-relaxed text-muted-foreground">
+            回复：{sponsor.reply}
+          </p>
+        )}
       </div>
-    ))}
-  </div>
-</div>
+
+      <span class="text-sm font-semibold tabular-nums text-foreground sm:text-right">
+        ￥{sponsor.amount.toFixed(2)}
+      </span>
+    </li>
+  ))}
+</ul>

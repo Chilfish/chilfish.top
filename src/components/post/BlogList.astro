@@ -1,6 +1,5 @@
 ---
 import type { Post } from '~/types'
-import { Calendar } from '@lucide/astro'
 import { formatDate } from '~/utils'
 import Image from '../common/Image.astro'
 
@@ -9,42 +8,56 @@ type Props = {
 }
 
 const { posts } = Astro.props
+
+const hiddenTags = new Set(['blog', 'note', 'diary'])
+
+function visibleTags(tags: string[]) {
+  return tags.filter(tag => !hiddenTags.has(tag)).slice(0, 3)
+}
 ---
 
-<ul
-  class="w-full center-col gap-3 trans-all"
->
+<ul class="w-full divide-y divide-border border-t border-border">
   { posts.map(({ data: post, id: slug }) => (
-    <a
-      class="group w-full min-h-28 flex items-center justify-between rounded-md bg-card shadow-sm transition-colors hover:bg-accent"
-      href={`/posts/${slug.split('/').reverse()[0]}/`}
-    >
-      <div class="p-3 w-full min-h-28 flex flex-col justify-between">
-        <h2 class="text-base font-bold group-hover:underline">
-          { post.title }
-        </h2>
+    <li>
+      <a
+        class="group -mx-3 grid grid-cols-[1fr_auto] items-start gap-x-4 gap-y-2 rounded-lg px-3 py-5 transition-colors hover:bg-accent/50 sm:grid-cols-[6.5rem_1fr_auto] sm:gap-x-6"
+        href={`/posts/${slug.split('/').reverse()[0]}/`}
+      >
+        <time class="hidden pt-1 text-xs tabular-nums text-muted-foreground sm:block">
+          {formatDate(post.date)}
+        </time>
 
-        <p class="truncate text-xs text-muted-foreground">
-          {post.description}
-        </p>
+        <div class="min-w-0">
+          <h2 class="text-lg font-medium leading-snug tracking-tight text-foreground transition-colors group-hover:text-primary">
+            {post.title}
+          </h2>
 
-        <div class="meta flex items-center gap-2 pt-2 text-xs">
-          <div class="icon-box">
-            <Calendar class="icon" />
-            <time>
-              { formatDate(post.date) }
-            </time>
+          {post.description && (
+            <p class="mt-1 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+              {post.description}
+            </p>
+          )}
+
+          <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+            <time class="tabular-nums sm:hidden">{formatDate(post.date)}</time>
+            {visibleTags(post.tags).map(tag => (
+              <span>#{tag}</span>
+            ))}
           </div>
         </div>
-      </div>
 
-      { post.cover && (
-        <Image
-          src={post.cover}
-          alt="封面图"
-          class="ml-3 h-28 w-[15.5rem] rounded-r-md object-cover object-[center_top]"
-        />
-      )}
-    </a>
+        {post.cover && (
+          <div class="sm:pt-1">
+            <Image
+              src={post.cover}
+              alt="封面图"
+              width={160}
+              height={100}
+              class="h-16 w-24 rounded-lg border border-border object-cover object-center sm:h-20 sm:w-32"
+            />
+          </div>
+        )}
+      </a>
+    </li>
   ))}
 </ul>

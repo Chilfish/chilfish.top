@@ -5,16 +5,13 @@ import { getAllPosts, sortPostsByDate } from '~/utils'
 
 export const prerender = true
 
-const posts = (await getAllPosts(true)).flat()
+const posts = sortPostsByDate((await getAllPosts(true)).flat())
 ---
 
-<Layout
-  title="归档"
->
-  <main class="center-col">
-    <PostTimeLine
-      title="归档"
-      posts={sortPostsByDate(posts)}
-    />
-  </main>
+<Layout title="Timeline">
+  <PostTimeLine
+    title="Timeline"
+    description="所有文章按年份归档，方便回头翻旧账。"
+    posts={posts}
+  />
 </Layout>

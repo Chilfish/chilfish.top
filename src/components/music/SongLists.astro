@@ -1,5 +1,5 @@
 ---
-import type { NCMType } from '~/types'
+import type { NCMType, SongRecord } from '~/types'
 import { Empty, EmptyDescription, EmptyTitle } from '@cp/ui/empty'
 import { Heart } from '@lucide/astro'
 import { musicLikes, musicRank } from '~/utils'
@@ -12,48 +12,62 @@ type Props = {
 
 const { type } = Astro.props
 
-let pic = '/placeholder.webp'
-const records = type === 'weekly'
-? await musicRank()
-: await musicLikes()
+const sections = {
+  weekly: {
+    title: '听歌周榜',
+    note: '最近一周',
+    load: musicRank,
+  },
+  likes: {
+    title: '最近红心',
+    note: '最近标记喜欢',
+    load: musicLikes,
+  },
+} satisfies Record<NCMType, { title: string, note: string, load: () => Promise<SongRecord[]> }>
 
-if (records.length > 0)
-  pic = records[0]?.al.picUrl
+const { title, note, load } = sections[type]
+const records = await load()
+
+const pic = records.length > 0
+  ? records[0]?.al.picUrl ?? '/placeholder.webp'
+  : '/placeholder.webp'
 ---
 
-<section class="center-col">
-  <header class="my-6 center gap-4">
-    <div class="relative h-24 w-24 flex-shrink-0">
+<section>
+  <header class="mb-2 flex items-center gap-3 border-b border-border pb-3">
+    <div class="relative size-11 shrink-0">
       <Image
         src={pic}
         alt="cover"
-        height={96}
-        width={96}
-        class="h-24 w-24 rounded-md"
+        height={44}
+        width={44}
+        class="size-11 rounded-lg object-cover"
       />
-      <div
-        class="absolute top-0 h-full w-full rounded-md bg-black/30"
-      >
-        <Heart class="h-full w-full text-white" />
-      </div>
+      <span class="absolute inset-0 center rounded-lg bg-black/25">
+        <Heart class="size-5 text-white" />
+      </span>
     </div>
-    <p class="text-2xl font-bold">
-      { type === 'weekly'
-? '听歌周榜'
-: '最近红心' }
-    </p>
+
+    <div class="min-w-0">
+      <h2 class="text-lg font-semibold tracking-tight text-foreground">
+        {title}
+      </h2>
+      <p class="mt-0.5 text-xs text-muted-foreground">
+        {records.length} 首 · {note}
+      </p>
+    </div>
   </header>
 
   { records.length > 0
     ? (
-      <div class="flex w-full flex-col items-center gap-2">
+      <ol class="divide-y divide-border">
         { records.map((record, idx) => (
           <Songs
             record={record}
             idx={idx + 1}
           />
         )) }
-      </div>
+      </ol>
     )
     : (
       <Empty>

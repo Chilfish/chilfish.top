@@ -1,58 +1,128 @@
 ---
+import Image from '@cp/common/Image.astro'
 import Projects from '@cp/Projects.astro'
 import Socials from '@cp/Socials.astro'
 import Layout from '@layouts/Layout.astro'
 
 export const prerender = true
+
+const now = [
+  { label: '在写', value: 'Astro + React 的重构笔记' },
+  { label: '在折腾', value: '微博、推文的存档工具' },
+  { label: '在听', value: 'millisage / 夢限大みゅーたいぷ' },
+]
 ---
 
 <Layout title="">
-  <main class="mx-auto max-w-[92ch] p-4">
-    <header>
-      <h1 class="text-3xl font-bold">
-        Hi, there 😇 <br /> I'm Chilfish.
-      </h1>
-      <p class="mt-3 text-xl">A Stupid frontend developer.</p>
-    </header>
+  <main class="mx-auto max-w-[100ch] px-4 pb-12 sm:px-6">
+    <section class="grid gap-10 py-12 sm:grid-cols-[1fr_auto] sm:items-end sm:gap-14 sm:py-16">
+      <div>
+        <p class="text-xs font-medium tabular-nums tracking-[0.18em] text-muted-foreground">
+          CHILFISH.TOP
+        </p>
 
-    <Socials />
-    <Projects />
+        <h1 class="mt-3 text-5xl font-semibold leading-[1.05] tracking-[-0.02em] text-foreground sm:text-7xl">
+          Chilfish
+        </h1>
 
-    <section
-      class="main-width flex flex-col gap-4 px-4 pt-12 text-base md:w-[100ch]"
-    >
-      <h2 class="text-2xl">Hi there 👋</h2>
-      <p>
-        <strong>Chilfish</strong
-        >我是何人🤔
-      </p>
-      <p>
-        喜欢折腾一堆东西，热爱着开源与助人，但很懒，很多都是起了兴致才突发奇想地全身心投入去做的，然后没了后续😅
-      </p>
-      <p>
-        立志成为烤肉桑的一员，欢迎来
-        <a
-          class="link"
-          href="https://space.bilibili.com/259486090"
-          target="_blank"
-        >
-          b 站
-        </a>
-        看看😚
-      </p>
-      <p>
-        日常很多絮絮叨叨的都在
-        <a href="https://weibo.com/chilfish" target="_blank" class="link">
-          微博
-        </a>
-        里以日均六七条发电着
-      </p>
-      <p>
-        JRock 是目前的最爱，迷幻于数摇和 BanG Dream! 中，
-        <a class="link" href="/music">/music 这里</a> 是最近在听
-      </p>
+        <p class="mt-4 max-w-[34ch] text-xl leading-snug text-foreground sm:text-2xl">
+          前端开发者，偶尔写点开源工具。
+        </p>
 
-      <p>其他的暂时没想好，但还是越发觉得自己是个大啥福😅）</p>
+        <p class="mt-5 max-w-[58ch] text-sm leading-relaxed text-muted-foreground">
+          喜欢折腾一堆东西，热爱开源与帮忙，但很懒：很多项目都是心血来潮全身心投入，然后没了后续。
+        </p>
+
+        <Socials class="mt-7" />
+      </div>
+
+      <Image
+        src="/avatar.webp"
+        alt="Chilfish"
+        width={280}
+        height={280}
+        lazy={false}
+        class="hidden size-52 rounded-2xl border border-border object-cover sm:block"
+      />
+    </section>
+
+    <section class="border-y border-border">
+      <dl class="grid gap-px sm:grid-cols-3">
+        {now.map(({ label, value }) => (
+          <div class="flex flex-col gap-1.5 bg-card px-4 py-4 sm:px-5">
+            <dt class="text-xs tracking-wide text-muted-foreground">{label}</dt>
+            <dd class="text-sm leading-snug text-foreground">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <div class="mt-16">
+      <Projects />
+    </div>
+
+    <section class="mt-16 grid gap-8 border-t border-border pt-8 sm:grid-cols-[1fr_15rem] sm:gap-14">
+      <div class="max-w-[64ch]">
+        <h2 class="text-2xl font-semibold tracking-tight text-foreground">关于</h2>
+        <div class="mt-4 flex flex-col gap-3 text-sm leading-relaxed text-foreground">
+          <p>
+            立志成为烤肉桑的一员，欢迎来
+            <a
+              class="link"
+              href="https://space.bilibili.com/259486090"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              b 站
+            </a>
+            看看。
+          </p>
+          <p>
+            日常很多絮絮叨叨的都在
+            <a
+              class="link"
+              href="https://weibo.com/chilfish"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              微博
+            </a>
+            里以日均六七条发电着。
+          </p>
+          <p>
+            JRock 是目前的最爱，迷幻于数摇和 BanG Dream! 中，
+            <a class="link" href="/music">/music</a>
+            是最近在听。
+          </p>
+          <p>
+            还想了解更多，可以看
+            <a class="link" href="/about">关于页</a>
+            。
+          </p>
+        </div>
+      </div>
+
+      <nav aria-label="站点导航" class="text-sm">
+        <ul class="flex flex-col gap-2">
+          {[
+            { href: '/blog', label: 'Blogs', note: '长文' },
+            { href: '/note', label: 'Notes', note: '速记' },
+            { href: '/archives', label: 'Timeline', note: '归档' },
+            { href: '/tags', label: 'Tags', note: '标签' },
+            { href: '/about', label: 'About', note: '关于' },
+          ].map(({ href, label, note }) => (
+            <li class="flex items-baseline justify-between gap-3 border-b border-border pb-2">
+              <a
+                href={href}
+                class="text-foreground transition-colors hover:text-primary"
+              >
+                {label}
+              </a>
+              <span class="text-xs text-muted-foreground">{note}</span>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </section>
   </main>
 </Layout>

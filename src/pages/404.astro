@@ -1,28 +1,35 @@
 ---
-import Image from '~/components/common/Image.astro'
+import Image from '@cp/common/Image.astro'
+import LinkBtn from '@cp/common/LinkBtn.astro'
 import Layout from '~/layouts/Layout.astro'
 
 export const prerender = true
 ---
 
-<Layout title="这是哪里？">
-  <main class="main-width mt-12 center-col gap-4">
-    <h1 class="text-3xl">啊哦，这里是 404🧐</h1>
-    <p class="text-2xl">我们迷子是怎么到这的？</p>
-    <a
-      class="link text-lg"
-      href="/"
-    >
-      带我回首页
-    </a>
+<Layout title="404">
+  <main class="mx-auto flex max-w-[52ch] flex-col items-center px-4 py-16 text-center">
+    <p class="text-xs font-medium tabular-nums tracking-[0.2em] text-muted-foreground">
+      404
+    </p>
+    <h1 class="mt-3 text-3xl font-semibold tracking-tight text-foreground">
+      这里没有页面
+    </h1>
+    <p class="mt-3 text-sm leading-relaxed text-muted-foreground">
+      地址可能写错了，或者内容已经搬走。我们迷子是怎么到这的？
+    </p>
 
-    <figure>
+    <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+      <LinkBtn href="/" type="default">回首页</LinkBtn>
+      <LinkBtn href="/blog" type="outline">看文章</LinkBtn>
+    </div>
+
+    <figure class="mt-10">
       <Image
-        class="mt-4 w-[30rem] rounded-2xl"
+        class="w-full max-w-[22rem] rounded-2xl border border-border"
         src="/404.webp"
         alt="404 NotFound Page"
       />
-      <figcaption class="text-center text-xs text-muted-foreground">
+      <figcaption class="mt-2 text-xs text-muted-foreground">
         404 logo designed by
         <a
           href="https://x.com/sawaratsuki1004"
@@ -33,7 +40,5 @@ export const prerender = true
         </a>
       </figcaption>
     </figure>
-
-    <p class="text-base text-muted-foreground">即使迷路，也要拼命砥砺前行😤</p>
   </main>
 </Layout>

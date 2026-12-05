@@ -35,6 +35,6 @@ const { tag } = Astro.params
 
 <BlogListLayout
   page={page}
-  title={tag}
-  h1={`#${tag} 标签下的 ${page.total} 篇Blogs`}
+  title={`#${tag}`}
+  description={`带有 ${tag} 标签的文章。`}
 />

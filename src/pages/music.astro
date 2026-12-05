@@ -1,11 +1,21 @@
 ---
+import PageHeader from '@cp/common/PageHeader.astro'
 import SongLists from '@cp/music/SongLists.astro'
 import Layout from '~/layouts/Layout.astro'
+
+Astro.response.headers.set('Cache-Control', 'public, max-age=86400')
 ---
 
 <Layout title="Music Records">
-  <main class="w-full center-col gap-4">
-    <SongLists type="weekly" />
-    <SongLists type="likes" />
+  <main class="mx-auto max-w-[112ch] px-4 pb-12 sm:px-6">
+    <PageHeader
+      title="Music"
+      description="网易云最近一周的听歌排行，以及最近红心。点开任意一首去网易云。"
+    />
+
+    <div class="grid gap-10 lg:grid-cols-2 lg:gap-12">
+      <SongLists type="weekly" />
+      <SongLists type="likes" />
+    </div>
   </main>
 </Layout>

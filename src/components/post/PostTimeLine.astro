@@ -1,22 +1,26 @@
 ---
 import type { Post } from '~/types'
+import PageHeader from '@cp/common/PageHeader.astro'
+import PostIndexNav from '@cp/post/PostIndexNav.astro'
 import Timeline from '../common/Timeline.astro'
 
 interface Props {
   posts: Post[]
   title: string
+  description?: string
 }
 
-const { posts, title } = Astro.props
+const { posts, title, description } = Astro.props
 ---
 
-<main class="main-width">
-  <h1 class="text-center text-xl">
-    {title} | 时间线
-  </h1>
-  <p class="my-6 text-center">
-    共有 {posts.length} 篇文章
-  </p>
+<main class="main-width px-4 pb-10 sm:px-6">
+  <PageHeader
+    title={title}
+    meta={`${posts.length} 篇`}
+    description={description}
+  />
+
+  <PostIndexNav />
 
   <Timeline
     timelines={posts.map(({ data, id: slug }) => ({

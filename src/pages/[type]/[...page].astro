@@ -44,13 +44,14 @@ const { type } = Astro.params
       <BlogListLayout
         page={page}
         title="Blogs"
-        h1={`共有 ${page.total} 篇文章`}
+        description="写代码、踩坑，还有一些没想明白的事。按时间倒序排列。"
       />
     )
     : (
       <Layout title="Notes timeline">
         <PostTimeLine
-          title="一些笔记们"
+          title="Notes"
+          description="零散的笔记与速记，按时间线铺开。"
           posts={page.data}
         />
       </Layout>

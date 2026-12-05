@@ -1,62 +1,63 @@
 ---
 import Image from '@cp/common/Image.astro'
+import PageHeader from '@cp/common/PageHeader.astro'
 import Sponsor from '@cp/Sponsor.astro'
-import { imgHost } from '~/constant'
+import { imgHost, SponsorList } from '~/constant'
 import Layout from '~/layouts/Layout.astro'
 
 export const prerender = true
+
+const total = SponsorList.reduce((sum, sponsor) => sum + sponsor.amount, 0)
 ---
 
-<Layout title="Chilfish's sponsors">
-  <main class="mx-auto max-w-[86ch] flex flex-col justify-center gap-4 px-4">
-    <h2 class="text-2xl font-bold">赞助我</h2>
+<Layout title="Sponsors">
+  <main class="mx-auto max-w-[92ch] flex flex-col gap-10 px-4 pb-12 sm:px-6">
+    <div>
+      <PageHeader
+        title="Sponsors"
+        meta={`${SponsorList.length} 位支持者 · ￥${total.toFixed(2)}`}
+        description="如果你觉得我的项目或文章对你有帮助，欢迎支持我。这能让我有更多动力继续折腾。"
+      />
 
-    <p>
-      如果你觉得我的项目或者文章对你有所帮助，欢迎赞助我，这对我有很大的帮助，让我有更多的动力去开发
-      *Heart ❤️
-    </p>
-
-    <p>
-      如果想咨询项目上的问题，可以找我的邮箱：<a
-        class="text-primary"
-        href="mailto:chilfish@qq.com"
-                          >chilfish@qq.com</a
-      >
-      忙的时候可能回复不及时，见谅
-    </p>
-
-    <p>
-      如果是
-      <a
-        class="text-primary"
-        href="https://github.com/Chilfish/Weibo-archiver"
-      >weibo-archiver</a
-      > 项目方面的疑惑，除了邮件外，可以先看看我们的
-      <a class="text-primary" href="https://weibo-archiver.chilfish.top/docs">文档</a> 或是
-      <a class="text-primary" href="https://github.com/chilfish/weibo-archiver/issues">issues</a> 列表，可能已经有人提过你的问题了
-    </p>
-
-    <details
-      class="select-none rounded-lg border border-border bg-card p-4 trans-all"
-    >
-      <summary
-        class="rounded-md border border-border bg-background px-3 py-2"
-      >
-        <strong>点击展开赞赏码</strong>
-      </summary>
-
-      <p class="mt-4">可以的话希望也留下你的昵称~❤️</p>
-
-      <div class="center p-4">
-        <Image
-          src={`${imgHost}/reward.png`}
-          alt="微信赞赏码"
-          width={300}
-          class="rounded-lg"
-        />
+      <div class="flex max-w-[68ch] flex-col gap-3 text-sm leading-relaxed text-foreground">
+        <p>
+          想咨询项目上的问题，可以发邮件到
+          <a class="link" href="mailto:chilfish@qq.com">chilfish@qq.com</a>
+          ，忙的时候回复可能不及时。
+        </p>
+        <p>
+          如果是
+          <a class="link" href="https://github.com/Chilfish/Weibo-archiver">weibo-archiver</a>
+          的问题，除了邮件，也可以先看
+          <a class="link" href="https://weibo-archiver.chilfish.top/docs">文档</a>
+          或
+          <a class="link" href="https://github.com/chilfish/weibo-archiver/issues">issues</a>
+          ，可能已经有人问过了。
+        </p>
       </div>
-    </details>
+    </div>
 
-    <Sponsor />
+    <section>
+      <h2 class="mb-3 text-lg font-semibold tracking-tight text-foreground">支持我</h2>
+      <details class="rounded-xl border border-border bg-card">
+        <summary class="cursor-pointer rounded-xl px-4 py-3 text-sm font-medium text-foreground transition-colors hover:bg-accent/50">
+          展开微信赞赏码
+        </summary>
+        <div class="border-t border-border p-4">
+          <p class="text-sm text-muted-foreground">可以的话，希望也留下你的昵称。</p>
+          <Image
+            src={`${imgHost}/reward.png`}
+            alt="微信赞赏码"
+            width={300}
+            class="mt-3 rounded-lg"
+          />
+        </div>
+      </details>
+    </section>
+
+    <section>
+      <h2 class="mb-3 text-lg font-semibold tracking-tight text-foreground">赞助列表</h2>
+      <Sponsor items={SponsorList} />
+    </section>
   </main>
 </Layout>

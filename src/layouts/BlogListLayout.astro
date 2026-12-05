@@ -1,30 +1,31 @@
 ---
 import type { PostPage } from '~/types'
+import PageHeader from '@cp/common/PageHeader.astro'
 import PagesNav from '@cp/common/PagesNav.astro'
 import PostList from '@cp/post/BlogList.astro'
+import PostIndexNav from '@cp/post/PostIndexNav.astro'
 import Layout from './Layout.astro'
 
 interface Props {
   page: PostPage
   title: string
-  h1: string
+  description?: string
 }
 
-const { page, title, h1 } = Astro.props
+const { page, title, description } = Astro.props
 ---
 
 <Layout title={title}>
   <main
-    class="main-width flex flex-col items-center px-6"
+    class="main-width px-4 pb-10 sm:px-6"
   >
-    <h1 class="mb-6 text-xl">
-      {h1}
+    <PageHeader
+      title={title}
+      meta={`${page.total} 篇`}
+      description={description}
+    />
 
-      <a
-        class="text-xs underline hover:text-primary"
-        href="/archives"
-      >（归档）</a>
-    </h1>
+    <PostIndexNav />
 
     <PostList posts={page.data} />
 

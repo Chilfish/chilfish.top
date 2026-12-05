@@ -9,9 +9,8 @@ type Props = {
 
 const { record, idx } = Astro.props
 
-let index = `${idx}`
-if (idx < 10)
-  index = `0${idx}`
+const index = `${idx}`.padStart(2, '0')
+const isTop = idx <= 3
 
 function duration() {
   const raw = record.dt
@@ -21,41 +20,47 @@ function duration() {
 }
 ---
 
-<a
-  class="song h-[4.5rem] w-[90vw] flex items-center justify-between gap-3 rounded-md px-3 py-2 text-xs transition-colors odd:bg-background even:bg-muted hover:bg-accent sm:w-[40rem] sm:text-sm"
-  href={`https://music.163.com/song?id=${record.id}`}
-  target="_blank"
-  referrerpolicy="no-referrer"
->
-  <div>{index}</div>
+<li>
+  <a
+    class="group grid grid-cols-[1.75rem_2.5rem_1fr_auto] items-center gap-3 py-2.5"
+    href={`https://music.163.com/song?id=${record.id}`}
+    target="_blank"
+    rel="noopener noreferrer"
+    referrerpolicy="no-referrer"
+  >
+    <span
+      class:list={[
+        'text-right text-xs tabular-nums',
+        isTop ? 'font-semibold text-primary' : 'text-muted-foreground',
+      ]}
+    >
+      {index}
+    </span>
 
-  <div class="h-12 w-12 flex-shrink-0">
     <Image
-      class="h-12 w-12 rounded-md"
+      class="size-10 rounded-md object-cover"
       alt="cover"
       src={record.al.picUrl}
-      width={48}
-      height={48}
+      width={40}
+      height={40}
     />
-  </div>
 
-  <div class="flex flex-col gap-1 min-w-0">
-    <div class="record-name truncate text-base">
-      {record.name}
+    <div class="min-w-0">
+      <div class="truncate text-sm font-medium text-foreground transition-colors group-hover:text-primary">
+        {record.name}
+      </div>
+      <div class="mt-0.5 truncate text-xs text-muted-foreground">
+        {record.ar.map(a => a.name).join(', ')}
+        ·
+        {record.al.name}
+      </div>
     </div>
 
-    <div class="mt-2 truncate">
-      {record.ar.map(a => a.name).join(', ')}
-      -
-      {record.al.name}
+    <div class="flex items-center gap-3 text-xs tabular-nums text-muted-foreground">
+      {!!record.playCount && (
+        <span class="hidden sm:inline">{record.playCount} 次</span>
+      )}
+      <span>{duration()}</span>
     </div>
-  </div>
-
-  <div class="duration ml-auto min-w-fit flex items-center justify-end gap-1">
-    <span>{duration()}</span>
-
-    {!!record.playCount
-      && <span>·</span>
-    <span>{record.playCount} 次</span>}
-  </div>
-</a>
+  </a>
+</li>

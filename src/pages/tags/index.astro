@@ -1,4 +1,6 @@
 ---
+import PageHeader from '@cp/common/PageHeader.astro'
+import PostIndexNav from '@cp/post/PostIndexNav.astro'
 import Layout from '~/layouts/Layout.astro'
 import { filterTags, getPosts } from '~/utils'
 
@@ -22,19 +24,30 @@ const sortedTags = Object
 ---
 
 <Layout title="Tags">
-  <main class="main-width px-6">
-    <h1 class="mb-6 text-2xl">所有标签 | 共 {sortedTags.length} 个</h1>
-    <ul class="flex flex-wrap items-center gap-5">
+  <main class="main-width px-4 pb-10 sm:px-6">
+    <PageHeader
+      title="Tags"
+      meta={`${sortedTags.length} 个`}
+      description="按使用频率排列，点击查看对应标签下的文章。"
+    />
+
+    <PostIndexNav />
+
+    <ul class="grid gap-x-10 sm:grid-cols-2">
       { sortedTags.map(([tag, count]) => (
-        <a
-          href={`/tags/${tag}/`}
-          class="underline decoration-dashed underline-offset-8"
-        >
-          <span class="mr-0.5 text-xl">#</span>
-          <span>
-            { tag } <span class="text-sm text-muted-foreground">{ count }</span>
-          </span>
-        </a>
+        <li>
+          <a
+            href={`/tags/${tag}/`}
+            class="group flex items-baseline justify-between gap-4 border-b border-border py-2.5 text-sm transition-colors hover:text-primary"
+          >
+            <span class="truncate">
+              <span class="mr-1 text-muted-foreground">#</span>{tag}
+            </span>
+            <span class="shrink-0 text-xs tabular-nums text-muted-foreground">
+              {count}
+            </span>
+          </a>
+        </li>
       )) }
     </ul>
   </main>
