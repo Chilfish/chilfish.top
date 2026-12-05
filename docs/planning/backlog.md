@@ -1,6 +1,6 @@
 # 任务清单（Backlog）
 
-**项目**: chilfish.top | **最后更新**: 2026-12-05
+**项目**: chilfish.top | **最后更新**: 2026-12-06
 
 > 未决任务清单，跨阶段收拢。阶段计划完成后用 `git mv` 移入 `docs/archive/`。
 
@@ -21,11 +21,11 @@
 
 ### A'. Markdown 管线
 
-| 编号 | 任务                                                               | 前置条件                                                                     | 状态   |
-| ---- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------- | ------ |
-| M1   | Markdown 处理器 unified → satteri，移除 remark/rehype 8 个直接依赖 | 调研完成，见 [迁移计划](./markdown-pipeline-migration.md)                    | 已交付 |
-| M2   | 实测 `/feed` 在 SSR 与 Cloudflare `workerd` 下的 satteri WASM 绑定 | M1；依赖 [ADR-010](./architecture.md#adr-010部署平台迁移-cloudflare-workers) | 已交付 |
-| M3   | 决定 emoji 策略：内置映射（零依赖）vs 保留 `node-emoji`            | M1                                                                           | 已交付 |
+| 编号 | 任务                                                               | 前置条件                                                                     | 状态                                                                                                                |
+| ---- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| M1   | Markdown 处理器 unified → satteri，移除 remark/rehype 8 个直接依赖 | 调研完成，见 [迁移计划](./markdown-pipeline-migration.md)                    | 已交付                                                                                                              |
+| M2   | 实测 `/feed` 在 SSR 与 Cloudflare `workerd` 下的 satteri WASM 绑定 | M1；依赖 [ADR-010](./architecture.md#adr-010部署平台迁移-cloudflare-workers) | 已交付（结论：不可用，改预渲染，见 [ADR-014](./architecture.md#adr-014feed-改为预渲染以绕开-workerd-的-wasi-限制)） |
+| M3   | 决定 emoji 策略：内置映射（零依赖）vs 保留 `node-emoji`            | M1                                                                           | 已交付                                                                                                              |
 
 ### B. 内容与体验（候选，按优先级排）
 
@@ -36,6 +36,7 @@
 | B3   | 确认 sitemap / RSS feed / robots.txt 输出完整性                 | 无       | 已交付 |
 | B4   | RSS 正文内的 Markdown 相对链接（`../xxx/`）转绝对地址           | 无       | 待办   |
 | B5   | 评估 `index` / `archives` / `sponsors` 等按需路由是否改为预渲染 | 无       | 待办   |
+| B6   | 首次真实生产部署后冒烟 `/feed`（预渲染产物 + `_headers` 缓存）  | 生产部署 | 待办   |
 
 ### B'. 待补文章（按素材成熟度排）
 

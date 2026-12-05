@@ -1,7 +1,12 @@
 # Markdown 管线调研与迁移计划：remark/rehype → satteri
 
-**状态**: 调研完成，待实施
-**日期**: 2026-12-05
+**状态**: 已实施（R1 / R1b 的运行时风险已由 [ADR-014](./architecture.md#adr-014feed-改为预渲染以绕开-workerd-的-wasi-限制) 处理）
+**日期**: 2026-12-05（2026-12-06 补记结论）
+
+> **实施后记**：迁移落地时 `astro-expressive-code` 一并移除，代码高亮改由 Astro 内置 Shiki
+> 处理（`defaultColor: false` 双主题变量，配色在 `prose.css`）。下文提到 expressive-code
+> 的位置属当时的调研前提，现状见 [architecture.md](./architecture.md) 的「渲染管线」。
+
 **相关**: [architecture.md](./architecture.md) · [backlog.md](./backlog.md)
 
 ## 1. 背景
@@ -321,7 +326,13 @@ export async function markdownCompiler(markdown: string) {
 
 ## 7. 风险与注意事项
 
-### R1. `/feed` 是 SSR，satteri 是原生 NAPI 模块
+### R1. `/feed` 的运行时依赖（原：SSR 下加载 satteri 原生模块）
+
+> **结论（2026-12-06）**：satteri 的 WASI 产物在 workerd 下报
+> `The WASI method is not implemented`（napi-rs 的 WASI 构建依赖 threaded → shared memory + Worker，
+> workerd 不支持）。采取下方列出的兜底：`/feed` 改为 `prerender = true`，并把
+> cloudflare adapter 的 `prerenderEnvironment` 设为 `'node'`。详见
+> [ADR-014](./architecture.md#adr-014feed-改为预渲染以绕开-workerd-的-wasi-限制)。
 
 `/feed` 未 `prerender`，请求期执行 `markdownCompiler`。迁移后该函数会加载 satteri 的原生二进制（`@bruits/satteri-linux-x64-gnu`）。`bun.lock` 已包含各平台 optional 包，Vercel（linux-x64-gnu）安装应无问题；但**原生 `.node` 需被追踪进 serverless 函数包**。Astro Vercel 适配器通常能处理（`sharp` 同类），但必须实机验证：
 
@@ -397,7 +408,7 @@ remark-emoji
 
 1. **基线快照**：`bun run build`，保存 `dist/client/posts/*/index.html` 关键样本（图片 figure、外链、表格、代码块）。
 2. **写插件**：按 §6 落地 `src/plugins/{image,link,emoji}.ts` + 改造 `index.ts`。
-3. **切换处理器**：`astro.config.mjs` 用 `satteri(...)` 替换 `unified(...)`；保留 expressive-code 配置不动。
+3. **切换处理器**：`astro.config.mjs` 用 `satteri(...)` 替换 `unified(...)`。
 4. **迁移 RSS**：`markdownCompiler` 改用 `markdownToHtml`。
 5. **删依赖**：移除 §8 中的包，新增 `@astrojs/markdown-satteri`，`bun install`。
 6. **验证**（见 §10）。
@@ -418,16 +429,16 @@ bun run build
 - [ ] 表格 / 任务列表 / 删除线正常
 - [ ] emoji 短码渲染为 `<span role="img" aria-label>`，未命中的保持字面量
 - [ ] TOC 锚点可跳转（`id` 与旧产物一致）
-- [ ] 代码块由 expressive-code 渲染（含 `{3,10}` 行高亮）
+- [x] 代码块渲染正确（含 `{3,10}` 行高亮；现已由 Astro 内置 Shiki 提供）
 - [ ] `GET /feed` → 200、`application/xml`、15 条、正文图片为绝对 URL、链接为 `https://chilfish.top/posts/<slug>/`
 - [ ] 全量 HTML 无 `__ASTRO_IMAGE_` 泄漏、无 `Invalid Date`
 - [ ] 无 `remark`/`rehype`/`unified` 相关包残留于 `node_modules`（或至少不在依赖树）
 
-## 11. 待决策
+## 11. 待决策（已结）
 
-1. **emoji 方案 A（内置映射，零依赖）** vs **B（保留 node-emoji，通用）** —— 推荐 A，4 个短码足够。
-2. **smart punctuation 差异**：接受 `……` / `–`（推荐）还是关闭以求逐字节一致。
-3. **`/feed` 渲染模式**：保持 SSR（需验证原生模块打进函数）还是改 `prerender = true`（更稳、但与 ADR-007 的「按需生成」有出入）。
+1. **emoji 方案 A（内置映射，零依赖）** vs **B（保留 node-emoji，通用）** —— 已选 A，4 个短码足够。
+2. **smart punctuation 差异**：接受 `……` / `–`（推荐）还是关闭以求逐字节一致 —— 已接受。
+3. **`/feed` 渲染模式**：已改 `prerender = true`（workerd 无法运行 satteri 的 WASI 产物，见 [ADR-014](./architecture.md#adr-014feed-改为预渲染以绕开-workerd-的-wasi-限制)）。
 
 ## 12. 调研产物
 
