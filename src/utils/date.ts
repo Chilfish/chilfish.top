@@ -40,3 +40,10 @@ export function formatMonthDay(date: Date | string | number): string {
 export function formatDateTime(date: Date | string | number): string {
   return dateTimeFormatter.format(toDate(date))
 }
+
+export function formatDuration(ms: number): string {
+  const totalSeconds = Math.floor(ms / 1000)
+  const minutes = Math.floor(totalSeconds / 60)
+  const seconds = totalSeconds % 60
+  return `${minutes}:${seconds.toString().padStart(2, '0')}`
+}

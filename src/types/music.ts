@@ -17,6 +17,10 @@ export interface Song {
     id: number
     name: string
     picUrl: string
+    /** 320px 封面，用于卡片与封面墙 */
+    picUrlMedium: string
+    /** 640px 封面，用于头条大图 */
+    picUrlLarge: string
   }
 
   /**

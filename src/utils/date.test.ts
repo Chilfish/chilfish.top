@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatDate, formatDateTime, formatMonthDay } from './date'
+import { formatDate, formatDateTime, formatDuration, formatMonthDay } from './date'
 
 describe('formatDate', () => {
   it('dateInput_returnsZeroPaddedZhCnDate', () => {
@@ -25,5 +25,12 @@ describe('formatDateTime', () => {
     expect(text).toContain('2024')
     expect(text).toContain('10:07')
     expect(text).not.toContain('T')
+  })
+})
+
+describe('formatDuration', () => {
+  it('milliseconds_returnsMinutesAndPaddedSeconds', () => {
+    expect(formatDuration(3 * 60 * 1000 + 7000)).toBe('3:07')
+    expect(formatDuration(1000)).toBe('0:01')
   })
 })
