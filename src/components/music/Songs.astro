@@ -1,58 +1,57 @@
 ---
 import type { SongRecord } from '~/types'
-import Image from '../common/Image.astro'
+import { Play } from '@lucide/astro'
+import { formatDuration } from '~/utils'
+import AlbumCover from './AlbumCover.astro'
 
-type Props = {
+interface Props {
   record: SongRecord
   idx: number
 }
 
 const { record, idx } = Astro.props
 
-const index = `${idx}`.padStart(2, '0')
-const isTop = idx <= 3
-
-function duration() {
-  const raw = record.dt
-  const minutes = Math.floor(raw / 1000 / 60)
-  const seconds = Math.floor(raw / 1000) % 60
-  return `${minutes}:${seconds.toString().padStart(2, '0')}`
-}
+const index = String(idx).padStart(2, '0')
+const artists = record.ar.map(artist => artist.name).join('、')
+const href = `https://music.163.com/song?id=${record.id}`
 ---
 
 <li>
   <a
-    class="group grid grid-cols-[1.75rem_2.5rem_1fr_auto] items-center gap-3 py-2.5"
-    href={`https://music.163.com/song?id=${record.id}`}
+    class="tone-hover group -mx-2 grid grid-cols-[1.75rem_3rem_1fr_auto] items-center gap-3 rounded-lg px-2 py-2.5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+    data-tone
+    href={href}
     target="_blank"
     rel="noopener noreferrer"
     referrerpolicy="no-referrer"
   >
-    <span
-      class:list={[
-        'text-right text-xs tabular-nums',
-        isTop ? 'font-semibold text-primary' : 'text-muted-foreground',
-      ]}
-    >
+    <span class="text-right text-xs tabular-nums text-muted-foreground">
       {index}
     </span>
 
-    <Image
-      class="size-10 rounded-md object-cover"
-      alt="cover"
-      src={record.al.picUrl}
-      width={40}
-      height={40}
-    />
+    <div class="relative size-12">
+      <AlbumCover
+        src={record.al.picUrl}
+        alt={`${record.name} 封面`}
+        width={128}
+        height={128}
+      />
+      <span
+        class="pointer-events-none absolute inset-0 flex items-center justify-center rounded-lg bg-background/60 opacity-0 transition-opacity duration-200 ease-out group-hover:opacity-100"
+        aria-hidden="true"
+      >
+        <span class="tone-play flex size-6 items-center justify-center rounded-full">
+          <Play class="size-3 fill-current" />
+        </span>
+      </span>
+    </div>
 
     <div class="min-w-0">
       <div class="text-sm font-medium leading-snug text-foreground transition-colors group-hover:text-primary">
         {record.name}
       </div>
       <div class="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-        {record.ar.map(a => a.name).join(', ')}
-        ·
-        {record.al.name}
+        {artists} · {record.al.name}
       </div>
     </div>
 
@@ -60,7 +59,7 @@ function duration() {
       {!!record.playCount && (
         <span class="hidden sm:inline">{record.playCount} 次</span>
       )}
-      <span>{duration()}</span>
+      <span>{formatDuration(record.dt)}</span>
     </div>
   </a>
 </li>

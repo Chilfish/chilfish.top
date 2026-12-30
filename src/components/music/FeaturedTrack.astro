@@ -1,0 +1,64 @@
+---
+import type { SongRecord } from '~/types'
+import { Play } from '@lucide/astro'
+import { formatDuration } from '~/utils'
+import AlbumCover from './AlbumCover.astro'
+
+interface Props {
+  record: SongRecord
+}
+
+const { record } = Astro.props
+
+const artists = record.ar.map(artist => artist.name).join('、')
+const href = `https://music.163.com/song?id=${record.id}`
+---
+
+<article
+  data-tone
+  class="tone-surface grid gap-6 rounded-2xl border border-border p-4 sm:grid-cols-[minmax(0,22rem)_1fr] sm:items-center sm:gap-8 sm:p-6"
+>
+  <div class="flex justify-center px-2 py-2 sm:px-4">
+    <AlbumCover
+      src={record.al.picUrlLarge}
+      alt={`${record.name} 封面`}
+      width={640}
+      height={640}
+      lazy={false}
+      hero
+      toneSource="hero"
+      class="w-full max-w-[22rem]"
+    />
+  </div>
+
+  <div class="min-w-0 pb-1">
+    <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+      <span class="tone-chip rounded-full px-2.5 py-1 font-medium text-foreground">本周播放最多</span>
+      {!!record.playCount && (
+        <span class="tabular-nums">{record.playCount} 次播放</span>
+      )}
+      <span class="tabular-nums">{formatDuration(record.dt)}</span>
+    </p>
+
+    <h3 class="mt-3 text-2xl font-semibold leading-tight tracking-tight text-foreground">
+      {record.name}
+    </h3>
+    <p class="mt-2 text-base leading-relaxed text-muted-foreground">
+      {artists}
+    </p>
+    <p class="mt-1 text-sm leading-relaxed text-muted-foreground">
+      {record.al.name}
+    </p>
+
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      referrerpolicy="no-referrer"
+      class="tone-play mt-5 inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium hover:opacity-90"
+    >
+      <Play class="size-4 fill-current" aria-hidden="true" />
+      在网易云打开
+    </a>
+  </div>
+</article>

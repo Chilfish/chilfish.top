@@ -198,6 +198,20 @@
     display: flex;
     flex-direction: column;
   }
+
+  /* 专辑主色氛围：锚在视口顶部，随页面滚动不产生色块硬边 */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: radial-gradient(
+      58% 440px at 18% -4%,
+      color-mix(in oklab, var(--tone, transparent) 15%, transparent),
+      transparent 72%
+    );
+  }
   h1,
   h2,
   h3,
@@ -269,6 +283,33 @@
 @utility card-overlay {
   position: absolute;
   inset: 0;
+}
+
+/* 专辑取色：MusicTone 从封面提取主色写入 --tone / --tone-ink */
+@utility tone-surface {
+  background-image: linear-gradient(
+    125deg,
+    color-mix(in oklab, var(--tone, var(--card)) 18%, var(--card)),
+    var(--card) 68%
+  );
+}
+
+@utility tone-hover {
+  transition: background-color 200ms ease-out;
+
+  &:hover {
+    background-color: color-mix(in oklab, var(--tone, var(--primary)) 10%, transparent);
+  }
+}
+
+@utility tone-chip {
+  background-color: color-mix(in oklab, var(--tone, var(--muted)) 22%, var(--background));
+}
+
+@utility tone-play {
+  background-color: var(--tone, var(--primary));
+  color: var(--tone-ink, var(--primary-foreground));
+  transition: opacity 200ms ease-out, transform 200ms ease-out;
 }
 
 @utility scrollbar-none {

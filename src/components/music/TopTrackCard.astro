@@ -1,0 +1,57 @@
+---
+import type { SongRecord } from '~/types'
+import { Play } from '@lucide/astro'
+import AlbumCover from './AlbumCover.astro'
+
+interface Props {
+  record: SongRecord
+  rank: number
+}
+
+const { record, rank } = Astro.props
+
+const artists = record.ar.map(artist => artist.name).join('、')
+const href = `https://music.163.com/song?id=${record.id}`
+const rankLabel = String(rank).padStart(2, '0')
+---
+
+<a
+  href={href}
+  target="_blank"
+  rel="noopener noreferrer"
+  referrerpolicy="no-referrer"
+  data-tone
+  class="tone-surface tone-hover group flex items-center gap-4 rounded-xl border border-border p-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+>
+  <AlbumCover
+    src={record.al.picUrlMedium}
+    alt={`${record.name} 封面`}
+    class="size-24 shrink-0 sm:size-28"
+  />
+
+  <div class="min-w-0 flex-1">
+    <p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+      <span class="font-semibold tabular-nums text-primary">{rankLabel}</span>
+      {!!record.playCount && (
+        <span class="tabular-nums">{record.playCount} 次</span>
+      )}
+    </p>
+
+    <h3 class="mt-1 text-base font-medium leading-snug text-foreground transition-colors group-hover:text-primary">
+      {record.name}
+    </h3>
+    <p class="mt-1 text-sm leading-snug text-muted-foreground">
+      {artists}
+    </p>
+    <p class="mt-1 text-xs leading-snug text-muted-foreground">
+      {record.al.name}
+    </p>
+  </div>
+
+  <span
+    class="tone-play flex size-9 shrink-0 items-center justify-center rounded-full group-hover:opacity-90"
+    aria-hidden="true"
+  >
+    <Play class="size-4 fill-current" />
+  </span>
+</a>

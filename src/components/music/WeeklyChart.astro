@@ -1,0 +1,45 @@
+---
+import type { SongRecord } from '~/types'
+import { TrendingUp } from '@lucide/astro'
+import FeaturedTrack from './FeaturedTrack.astro'
+import Songs from './Songs.astro'
+import TopTrackCard from './TopTrackCard.astro'
+
+interface Props {
+  records: SongRecord[]
+}
+
+const { records } = Astro.props
+
+const [first, second, third, ...rest] = records
+---
+
+<section aria-labelledby="weekly-heading" class="min-w-0">
+  <header class="mb-6 flex items-end justify-between gap-4">
+    <div class="min-w-0">
+      <p class="flex items-center gap-2 text-xs font-medium text-primary">
+        <TrendingUp class="size-3.5" aria-hidden="true" />
+        周榜
+      </p>
+      <h2 id="weekly-heading" class="mt-1 text-xl font-semibold tracking-tight text-foreground">
+        本周循环播放
+      </h2>
+    </div>
+    <span class="shrink-0 text-xs tabular-nums text-muted-foreground">{records.length} 首</span>
+  </header>
+
+  {first && <FeaturedTrack record={first} />}
+
+  {(second || third) && (
+    <div class="mt-4 grid gap-4 sm:grid-cols-2">
+      {second && <TopTrackCard record={second} rank={2} />}
+      {third && <TopTrackCard record={third} rank={3} />}
+    </div>
+  )}
+
+  {rest.length > 0 && (
+    <ol class="mt-6 divide-y divide-border">
+      {rest.map((record, i) => <Songs record={record} idx={i + 4} />)}
+    </ol>
+  )}
+</section>

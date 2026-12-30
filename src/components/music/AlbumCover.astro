@@ -1,0 +1,190 @@
+---
+import Image from '../common/Image.astro'
+
+interface Props {
+  src: string
+  alt: string
+  width?: number
+  height?: number
+  lazy?: boolean
+  hero?: boolean
+  /** 传给 MusicTone：hero 会把主色写到页面级 --tone */
+  toneSource?: 'hero' | 'card'
+  class?: string
+}
+
+const {
+  src,
+  alt,
+  width = 320,
+  height = 320,
+  lazy = true,
+  hero = false,
+  toneSource = 'card',
+  class: className,
+} = Astro.props
+---
+
+<div class:list={['album-3d', hero && 'album-3d--hero', className]} data-album-3d>
+  <div class="album-3d__case">
+    <div class="album-3d__front">
+      <Image
+        src={src}
+        alt={alt}
+        width={width}
+        height={height}
+        lazy={lazy}
+        crossorigin="anonymous"
+        data-tone-source={toneSource}
+        class="album-3d__art"
+      />
+      <span class="album-3d__gloss" aria-hidden="true"></span>
+    </div>
+  </div>
+</div>
+
+<script>
+  function bindTilt(el: HTMLElement) {
+    if (el.dataset.tiltBound === 'true')
+      return
+    el.dataset.tiltBound = 'true'
+
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerType === 'touch')
+        return
+      const rect = el.getBoundingClientRect()
+      const x = Math.max(-0.5, Math.min(0.5, (event.clientX - rect.left) / rect.width - 0.5)) * 2
+      const y = Math.max(-0.5, Math.min(0.5, (event.clientY - rect.top) / rect.height - 0.5)) * 2
+      el.classList.add('is-active')
+      el.style.setProperty('--ry', `${(x * 11).toFixed(2)}deg`)
+      el.style.setProperty('--rx', `${(-y * 9).toFixed(2)}deg`)
+      el.style.setProperty('--gx', `${((x * 0.5 + 0.5) * 100).toFixed(1)}%`)
+      el.style.setProperty('--gy', `${((y * 0.5 + 0.5) * 100).toFixed(1)}%`)
+    }
+    const onLeave = () => {
+      el.classList.remove('is-active')
+      el.style.removeProperty('--rx')
+      el.style.removeProperty('--ry')
+      el.style.removeProperty('--gx')
+      el.style.removeProperty('--gy')
+    }
+
+    el.addEventListener('pointermove', onMove, { passive: true })
+    el.addEventListener('pointerleave', onLeave)
+    el.addEventListener('pointercancel', onLeave)
+  }
+
+  function initAlbumCovers() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches)
+      return
+    document.querySelectorAll<HTMLElement>('[data-album-3d]').forEach(bindTilt)
+  }
+
+  document.addEventListener('astro:page-load', initAlbumCovers)
+  initAlbumCovers()
+</script>
+
+<style>
+  .album-3d {
+    --rx: 0deg;
+    --ry: 0deg;
+    --gx: 50%;
+    --gy: 50%;
+    position: relative;
+    aspect-ratio: 1;
+    perspective: 900px;
+  }
+
+  .album-3d__case {
+    position: relative;
+    height: 100%;
+    width: 100%;
+    border-radius: var(--radius-lg);
+    transform-style: preserve-3d;
+    transform: rotateX(var(--rx)) rotateY(var(--ry));
+    transition: transform 350ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    box-shadow:
+      0 1px 1px color-mix(in oklab, var(--color-foreground) 10%, transparent),
+      0 12px 22px -14px color-mix(in oklab, var(--color-neutral-950) 55%, transparent);
+  }
+
+  .album-3d.is-active .album-3d__case {
+    transform: rotateX(var(--rx)) rotateY(var(--ry)) translateZ(14px) scale(1.02);
+  }
+
+  .album-3d__front {
+    position: absolute;
+    inset: 0;
+    padding: 4px;
+    overflow: hidden;
+    border-radius: inherit;
+    transform: translateZ(5px);
+    background: linear-gradient(145deg, #2b313a, #15181d);
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-foreground) 12%, transparent);
+  }
+
+  .album-3d__art {
+    display: block;
+    height: 100%;
+    width: 100%;
+    border-radius: calc(var(--radius-lg) - 3px);
+    object-fit: cover;
+  }
+
+  .album-3d__gloss {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(
+      115deg,
+      transparent 28%,
+      color-mix(in oklab, var(--color-white) 46%, transparent) 46%,
+      transparent 64%
+    );
+    background-size: 220% 220%;
+    background-position: var(--gx) var(--gy);
+    mix-blend-mode: soft-light;
+    opacity: 0;
+    transition: opacity 250ms ease-out;
+    pointer-events: none;
+  }
+
+  .album-3d.is-active .album-3d__gloss {
+    opacity: 1;
+  }
+
+  .album-3d--hero {
+    perspective: 1400px;
+  }
+
+  .album-3d--hero .album-3d__front {
+    padding: 6px;
+  }
+
+  .album-3d--hero.is-active .album-3d__case {
+    transform: rotateX(var(--rx)) rotateY(var(--ry)) translateZ(22px) scale(1.015);
+  }
+
+  .album-3d--hero .album-3d__case {
+    box-shadow:
+      0 1px 1px color-mix(in oklab, var(--color-foreground) 10%, transparent),
+      0 26px 40px -24px color-mix(in oklab, var(--color-neutral-950) 50%, transparent);
+  }
+
+  @media (hover: none) {
+    .album-3d:active .album-3d__case {
+      transform: rotateY(-6deg) rotateX(4deg) translateZ(10px);
+    }
+
+    .album-3d:active .album-3d__gloss {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .album-3d__case,
+    .album-3d__gloss {
+      transition: none;
+    }
+  }
+</style>

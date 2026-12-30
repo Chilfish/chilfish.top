@@ -1,21 +1,41 @@
 ---
 import PageHeader from '@cp/common/PageHeader.astro'
-import SongLists from '@cp/music/SongLists.astro'
+import LikedSongs from '@cp/music/LikedSongs.astro'
+import MusicTone from '@cp/music/MusicTone.astro'
+import WeeklyChart from '@cp/music/WeeklyChart.astro'
+import { Empty, EmptyDescription, EmptyTitle } from '@cp/ui/empty'
 import Layout from '~/layouts/Layout.astro'
+import { musicLikes, musicRank } from '~/utils'
 
 Astro.cache.set({ maxAge: 86400, swr: 3600 })
+
+const [weekly, likes] = await Promise.all([
+  musicRank(),
+  musicLikes(),
+])
+const hasMusic = weekly.length > 0 || likes.length > 0
 ---
 
 <Layout title="Music Records">
-  <main class="mx-auto max-w-[112ch] px-4 pb-12 sm:px-6">
+  <main class="mx-auto w-full min-w-0 max-w-[112ch] px-4 pb-16 sm:px-6">
     <PageHeader
       title="Music"
-      description="网易云最近一周的听歌排行，以及最近红心。点开任意一首去网易云。"
+      description="最近一周循环的歌，和刚点下的红心。数据来自网易云，每天更新一次。"
     />
 
-    <div class="grid gap-10 lg:grid-cols-2 lg:gap-12">
-      <SongLists type="weekly" />
-      <SongLists type="likes" />
-    </div>
+    {hasMusic
+      ? (
+        <div class="flex min-w-0 flex-col gap-10" data-tone-page>
+          {weekly.length > 0 && <WeeklyChart records={weekly} />}
+          {likes.length > 0 && <LikedSongs records={likes} />}
+        </div>
+        )
+      : (
+        <Empty>
+          <EmptyTitle>暂无数据</EmptyTitle>
+          <EmptyDescription>网易云接口暂时不可用，稍后再来看看。</EmptyDescription>
+        </Empty>
+        )}
+    <MusicTone />
   </main>
 </Layout>
