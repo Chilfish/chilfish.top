@@ -7,9 +7,11 @@ import TopTrackCard from './TopTrackCard.astro'
 
 interface Props {
   records: SongRecord[]
+  /** 本周听过的曲目总数（来自接口 summary），未提供时退回展示条数 */
+  totalCount?: number
 }
 
-const { records } = Astro.props
+const { records, totalCount } = Astro.props
 
 const [first, second, third, ...rest] = records
 ---
@@ -25,7 +27,7 @@ const [first, second, third, ...rest] = records
         本周循环播放
       </h2>
     </div>
-    <span class="shrink-0 text-xs tabular-nums text-muted-foreground">{records.length} 首</span>
+    <span class="shrink-0 text-xs tabular-nums text-muted-foreground">{totalCount ?? records.length} 首</span>
   </header>
 
   {first && <FeaturedTrack record={first} />}

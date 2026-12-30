@@ -1,0 +1,97 @@
+---
+import type { RecordSummary, RecordSummaryItem } from '~/types'
+import { ChartColumn } from '@lucide/astro'
+import { formatLongDuration } from '~/utils'
+
+interface Props {
+  summary: RecordSummary | null
+}
+
+const { summary } = Astro.props
+const TOP_LIMIT = 3
+
+function countLabel(item: RecordSummaryItem): string {
+  return item.playCount > 0
+    ? `${item.playCount} 次`
+    : `${item.songCount} 首`
+}
+
+// 本周曲目数已在周榜标题展示，这里不重复；为 0 的字段不渲染
+const hasData = !!summary && (
+  summary.totalPlayCount > 0
+  || summary.totalDurationMs > 0
+  || summary.topArtists.length > 0
+  || summary.topAlbums.length > 0
+)
+---
+
+{hasData && summary && (
+  <section aria-labelledby="stats-heading" class="min-w-0">
+    <header class="mb-6">
+      <p class="flex items-center gap-2 text-xs font-medium text-primary">
+        <ChartColumn class="size-3.5" aria-hidden="true" />
+        统计
+      </p>
+      <h2 id="stats-heading" class="mt-1 text-xl font-semibold tracking-tight text-foreground">
+        本周收听
+      </h2>
+    </header>
+
+    <article class="min-w-0 rounded-xl border border-border p-4 sm:p-5">
+      {(summary.totalPlayCount > 0 || summary.totalDurationMs > 0) && (
+        <dl class="flex flex-wrap gap-x-8 gap-y-2">
+          {summary.totalPlayCount > 0 && (
+            <div>
+              <dt class="text-xs text-muted-foreground">播放</dt>
+              <dd class="mt-0.5 text-2xl font-semibold tabular-nums tracking-tight text-foreground">
+                {summary.totalPlayCount} 次
+              </dd>
+            </div>
+          )}
+          {summary.totalDurationMs > 0 && (
+            <div>
+              <dt class="text-xs text-muted-foreground">收听时长</dt>
+              <dd class="mt-0.5 text-2xl font-semibold tabular-nums tracking-tight text-foreground">
+                {formatLongDuration(summary.totalDurationMs)}
+              </dd>
+            </div>
+          )}
+        </dl>
+      )}
+
+      <div class="mt-5 grid gap-x-8 gap-y-5 sm:grid-cols-2">
+        {summary.topArtists.length > 0 && (
+          <div class="min-w-0">
+            <h3 class="text-xs text-muted-foreground">常听歌手</h3>
+            <ol class="mt-2 divide-y divide-border">
+              {summary.topArtists.slice(0, TOP_LIMIT).map(artist => (
+                <li class="flex items-baseline justify-between gap-3 py-1.5 text-sm">
+                  <span class="min-w-0 break-words text-foreground">{artist.name}</span>
+                  <span class="shrink-0 text-xs tabular-nums text-muted-foreground">
+                    {countLabel(artist)}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+
+        {summary.topAlbums.length > 0 && (
+          <div class="min-w-0">
+            <h3 class="text-xs text-muted-foreground">常听专辑</h3>
+            <ol class="mt-2 divide-y divide-border">
+              {summary.topAlbums.slice(0, TOP_LIMIT).map(album => (
+                <li class="flex items-baseline justify-between gap-3 py-1.5 text-sm">
+                  <span class="min-w-0 break-words text-foreground">{album.name}</span>
+                  <span class="shrink-0 text-xs tabular-nums text-muted-foreground">
+                    {countLabel(album)}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+      </div>
+    </article>
+  </section>
+)}

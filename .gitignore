@@ -32,3 +32,4 @@ auto-imports.d.ts
 temp/scratch/
 .vercel/output/
 temp/
+/.openidea/

@@ -1,30 +1,78 @@
 ---
-import type { SongRecord } from '~/types'
+import type { PlaylistSummary, SongRecord } from '~/types'
 import { Heart } from '@lucide/astro'
 import SongTile from './SongTile.astro'
 
 interface Props {
   records: SongRecord[]
+  playlist: PlaylistSummary | null
 }
 
-const { records } = Astro.props
+const { records, playlist } = Astro.props
+const title = playlist?.name ?? '喜欢的音乐'
+const href = playlist
+  ? `https://music.163.com/playlist?id=${playlist.id}`
+  : null
+const meta: string[] = []
+if (playlist?.trackCount)
+  meta.push(`${playlist.trackCount} 首`)
+if (playlist?.playCount)
+  meta.push(`${playlist.playCount} 次播放`)
+if (playlist?.createTime)
+  meta.push(`${new Date(playlist.createTime).getFullYear()} 年建`)
 ---
 
 <section aria-labelledby="likes-heading" class="min-w-0">
-  <header class="mb-6 flex items-end justify-between gap-4">
+  <header class="mb-6 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
     <div class="min-w-0">
       <p class="flex items-center gap-2 text-xs font-medium text-primary">
         <Heart class="size-3.5" aria-hidden="true" />
         喜欢
       </p>
       <h2 id="likes-heading" class="mt-1 text-xl font-semibold tracking-tight text-foreground">
-        最近收藏
+        {href
+          ? (
+            <a href={href} target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" class="hover:text-primary">{title}</a>
+            )
+          : title}
       </h2>
     </div>
-    <span class="shrink-0 text-xs tabular-nums text-muted-foreground">{records.length} 首</span>
+    <span class="shrink-0 text-xs tabular-nums text-muted-foreground">
+      {meta.length > 0
+        ? meta.join(' · ')
+        : `${records.length} 首`}
+    </span>
   </header>
 
-  <ul class="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-5">
-    {records.map(record => <SongTile record={record} />)}
-  </ul>
+  {records.length > 0
+    ? (
+      <ul class="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-5">
+        {records.map(record => <SongTile record={record} />)}
+      </ul>
+      )
+    : playlist && href && (
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        referrerpolicy="no-referrer"
+        data-tone
+        class="tone-surface tone-hover group flex items-center gap-4 rounded-xl border border-border p-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+      >
+        <img
+          src={playlist.coverImgUrlMedium}
+          alt={`${title} 封面`}
+          width="96"
+          height="96"
+          loading="lazy"
+          crossorigin="anonymous"
+          data-tone-source="card"
+          class="size-24 shrink-0 rounded-lg object-cover"
+        />
+        <div class="min-w-0">
+          <p class="text-base font-medium text-foreground group-hover:text-primary">{title}</p>
+          <p class="mt-1 text-sm text-muted-foreground">歌单里的歌暂时没取到，点开去网易云听</p>
+        </div>
+      </a>
+    )}
 </section>

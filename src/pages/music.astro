@@ -1,19 +1,28 @@
 ---
 import PageHeader from '@cp/common/PageHeader.astro'
 import LikedSongs from '@cp/music/LikedSongs.astro'
+import MusicStats from '@cp/music/MusicStats.astro'
 import MusicTone from '@cp/music/MusicTone.astro'
 import WeeklyChart from '@cp/music/WeeklyChart.astro'
 import { Empty, EmptyDescription, EmptyTitle } from '@cp/ui/empty'
 import Layout from '~/layouts/Layout.astro'
-import { musicLikes, musicRank } from '~/utils'
+import { musicLikes, musicRank, musicTrends } from '~/utils'
 
 Astro.cache.set({ maxAge: 86400, swr: 3600 })
 
-const [weekly, likes] = await Promise.all([
+const [weekly, likes, trends] = await Promise.all([
   musicRank(),
   musicLikes(),
+  musicTrends(),
 ])
-const hasMusic = weekly.length > 0 || likes.length > 0
+const hasStats = !!trends.week && (
+  trends.week.totalPlayCount > 0
+  || trends.week.totalDurationMs > 0
+  || trends.week.topArtists.length > 0
+  || trends.week.topAlbums.length > 0
+)
+const hasLikes = likes.records.length > 0 || !!likes.playlist
+const hasMusic = weekly.length > 0 || hasLikes || hasStats
 ---
 
 <Layout title="Music Records">
@@ -26,8 +35,11 @@ const hasMusic = weekly.length > 0 || likes.length > 0
     {hasMusic
       ? (
         <div class="flex min-w-0 flex-col gap-10" data-tone-page>
-          {weekly.length > 0 && <WeeklyChart records={weekly} />}
-          {likes.length > 0 && <LikedSongs records={likes} />}
+          {weekly.length > 0 && (
+            <WeeklyChart records={weekly} totalCount={trends.week?.songCount} />
+          )}
+          <MusicStats summary={trends.week} />
+          {hasLikes && <LikedSongs records={likes.records} playlist={likes.playlist} />}
         </div>
         )
       : (

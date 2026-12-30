@@ -2,7 +2,15 @@ import type { MarkdownLayoutProps, Page } from 'astro'
 import type { CollectionEntry } from 'astro:content'
 import type { PostSchema } from '~/content.config'
 
-export type { NCMType, Song, SongRecord } from './music'
+export type {
+  NCMType,
+  PlaylistSummary,
+  RecordSummary,
+  RecordSummaryItem,
+  Song,
+  SongAlbum,
+  SongRecord,
+} from './music'
 export type { PostSchema } from '~/content.config'
 
 export type ContentType = 'blog' | 'note'

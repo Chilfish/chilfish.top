@@ -47,3 +47,19 @@ export function formatDuration(ms: number): string {
   const seconds = totalSeconds % 60
   return `${minutes}:${seconds.toString().padStart(2, '0')}`
 }
+
+/** 长时段（收听时长等），精确到分钟；不足一分钟按秒显示 */
+export function formatLongDuration(ms: number): string {
+  const totalSeconds = Math.max(0, Math.floor(ms / 1000))
+  if (totalSeconds < 60)
+    return `${totalSeconds} 秒`
+
+  const totalMinutes = Math.floor(totalSeconds / 60)
+  const hours = Math.floor(totalMinutes / 60)
+  const minutes = totalMinutes % 60
+  if (hours === 0)
+    return `${minutes} 分钟`
+  return minutes === 0
+    ? `${hours} 小时`
+    : `${hours} 小时 ${minutes} 分`
+}
