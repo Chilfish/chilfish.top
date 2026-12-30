@@ -24,6 +24,7 @@
 | 修改工具函数                 | `src/utils/`（post、date、fetchMusic）                                                  | 改工具                      |
 | 修改站点元信息/SEO           | `src/constant/config.ts` + `src/components/common/Head.astro`                           | 改配置/组件                 |
 | 修改音乐页面                 | `src/components/music/` + `src/utils/fetchMusic.ts`                                     | 改组件/工具                 |
+| 修改现地记录                 | `src/constant/events.ts` + `src/pages/eventernote.astro` + `src/components/event/`      | 改数据/页面                 |
 | 修改 Astro 配置              | `astro.config.mjs`                                                                      | 改配置                      |
 
 ## 文档索引

@@ -27,17 +27,6 @@ const secondary = rest.slice(0, 1)
       {secondary.length > 0 && (
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
           {secondary.map(project => <ProjectCard project={project} />)}
-
-          <a
-            href="/projects"
-            class="group flex flex-col justify-between gap-2 rounded-xl border border-dashed border-border p-4 text-sm transition-colors hover:border-primary/40 hover:bg-accent/40"
-          >
-            <span class="font-medium text-foreground">还有 {ProjectList.length - 1} 个</span>
-            <span class="flex items-center gap-1 text-muted-foreground">
-              看全部项目
-              <ArrowRight class="icon transition-transform group-hover:translate-x-0.5" />
-            </span>
-          </a>
         </div>
       )}
     </div>

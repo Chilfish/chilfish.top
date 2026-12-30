@@ -10,32 +10,32 @@
 Astro 官方分三类：**renderer**（UI 框架）、**adapter**（部署目标）、**其他 integration**。
 本项目的取舍如下。
 
-| 能力                                       | 状态       | 位置 / 说明                                                                                                   |
-| ------------------------------------------ | ---------- | ------------------------------------------------------------------------------------------------------------- |
-| `@astrojs/react`                           | 使用       | TOC 唯一 island；其余交互为内联 script                                                                        |
-| `@astrojs/cloudflare`                      | 使用       | 生产 adapter（默认）                                                                                          |
-| `@astrojs/node`                            | 使用       | `IS_NODE=TRUE` 时替代，用于本地/自托管验证                                                                    |
-| `@astrojs/sitemap`                         | 使用       | 构建期生成 `sitemap-index.xml`                                                                                |
-| `@astrojs/rss`                             | 使用       | `/feed` 端点（`src/pages/feed.ts`），**预渲染**为静态 XML，见 ADR-014                                         |
-| `@astrojs/markdown-satteri`                | 使用       | Astro 7 默认 Markdown 处理器，见 ADR-011                                                                      |
-| Astro 内置 Shiki（`syntaxHighlight`）      | 使用       | `defaultColor: false` 双主题变量，配色在 `prose.css` 按 `.dark` 切换                                          |
-| `@astrojs/check`                           | 使用       | `bun run check`                                                                                               |
-| Cloudflare 路由缓存（`cacheCloudflare()`） | 使用       | `astro.config.mjs` 的 `cache` + `routeRules`，见 ADR-012                                                      |
-| `@astrojs/mdx`                             | **不用**   | 文章为纯 Markdown，无组件嵌入需求；引入会新增一条编译期管线                                                   |
-| `@astrojs/markdoc`                         | **不用**   | 同上，且与内容集合 schema（zod）职责重叠                                                                      |
-| `@astrojs/partytown`                       | **不用**   | 无第三方脚本需移出主线程                                                                                      |
-| `@astrojs/vue` / `svelte` / `solid-js`     | **不用**   | ADR-008 已收敛到单一 UI 框架（React），多框架并存会放大水合边界与依赖                                         |
-| `astro:actions`                            | **不用**   | 站点无自建表单；giscus 是外部 iframe，不经过服务端                                                            |
-| `astro:middleware`                         | **不用**   | 无鉴权 / A/B / 统一改写需求                                                                                   |
-| `sessions`（`session: false`）             | **不用**   | 无用户态；关闭后 adapter 不再 provision KV，Worker 包体更小                                                   |
-| `security.csp`                             | **不用**   | 官方明确与 `<ClientRouter />` 不兼容（见 §4），启用需先改导航架构                                             |
-| `astro:assets`（`<Image>` / `<Picture>`）  | **不用**   | 图片全部来自远程图床，自定义 `components/common/Image.astro` 已实现懒加载；走 Astro 反而多一层 `/_image` 代理 |
-| `fonts`（`astro@6+` 内置字体 API）         | **不用**   | 现用 `@fontsource-variable/*` 自托管，与内置 API 等价且不绑定 provider                                        |
-| `astro:env`                                | 使用       | `astro.config.mjs` 的 `env.schema` 校验 `NCM_API` / `NCM_UID`                                                 |
-| `ClientRouter`（视图过渡）                 | 使用       | `components/common/Head.astro`                                                                                |
-| `prefetch`                                 | 使用       | `prefetch: true`；ClientRouter 下默认 `prefetchAll`                                                           |
-| Server islands（`server:defer`）           | **待评估** | `/music` 可拆成「预渲染外壳 + 延迟岛屿」，见 backlog E2                                                       |
-| `live content collections`                 | **不用**   | 无请求期内容源需求；`/music` 数据不走内容集合                                                                 |
+| 能力                                       | 状态       | 位置 / 说明                                                                                                                                                                |
+| ------------------------------------------ | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@astrojs/react`                           | 使用       | TOC 唯一 island；其余交互为内联 script                                                                                                                                     |
+| `@astrojs/cloudflare`                      | 使用       | 生产 adapter（默认）                                                                                                                                                       |
+| `@astrojs/node`                            | 使用       | `IS_NODE=TRUE` 时替代，用于本地/自托管验证                                                                                                                                 |
+| `@astrojs/sitemap`                         | 使用       | 构建期生成 `sitemap-index.xml`                                                                                                                                             |
+| `@astrojs/rss`                             | 使用       | `/feed` 端点（`src/pages/feed.ts`），**预渲染**为静态 XML，见 ADR-014                                                                                                      |
+| `@astrojs/markdown-satteri`                | 使用       | Astro 7 默认 Markdown 处理器，见 ADR-011                                                                                                                                   |
+| Astro 内置 Shiki（`syntaxHighlight`）      | 使用       | `defaultColor: false` 双主题变量，配色在 `prose.css` 按 `.dark` 切换                                                                                                       |
+| `@astrojs/check`                           | 使用       | `bun run check`                                                                                                                                                            |
+| Cloudflare 路由缓存（`cacheCloudflare()`） | 使用       | `astro.config.mjs` 的 `cache` + `routeRules`，见 ADR-012                                                                                                                   |
+| `@astrojs/mdx`                             | **不用**   | 文章为纯 Markdown，无组件嵌入需求；引入会新增一条编译期管线                                                                                                                |
+| `@astrojs/markdoc`                         | **不用**   | 同上，且与内容集合 schema（zod）职责重叠                                                                                                                                   |
+| `@astrojs/partytown`                       | **不用**   | 无第三方脚本需移出主线程                                                                                                                                                   |
+| `@astrojs/vue` / `svelte` / `solid-js`     | **不用**   | ADR-008 已收敛到单一 UI 框架（React），多框架并存会放大水合边界与依赖                                                                                                      |
+| `astro:actions`                            | **不用**   | 站点无自建表单；giscus 是外部 iframe，不经过服务端                                                                                                                         |
+| `astro:middleware`                         | **不用**   | 无鉴权 / A/B / 统一改写需求                                                                                                                                                |
+| `sessions`（`session: false`）             | **不用**   | 无用户态；关闭后 adapter 不再 provision KV，Worker 包体更小                                                                                                                |
+| `security.csp`                             | **不用**   | 官方明确与 `<ClientRouter />` 不兼容（见 §4），启用需先改导航架构                                                                                                          |
+| `astro:assets`（`<Image>` / `<Picture>`）  | **不用**   | 组件图片来自远程图床，自定义 `components/common/Image.astro` 负责原生懒加载与骨架；Markdown 正文图片仍由 Astro content layer 按 `image.domains` 优化输出静态 `_astro` 资源 |
+| `fonts`（`astro@6+` 内置字体 API）         | **不用**   | 现用 `@fontsource-variable/*` 自托管，与内置 API 等价且不绑定 provider                                                                                                     |
+| `astro:env`                                | 使用       | `astro.config.mjs` 的 `env.schema` 校验 `NCM_API` / `NCM_UID`                                                                                                              |
+| `ClientRouter`（视图过渡）                 | 使用       | `components/common/Head.astro`                                                                                                                                             |
+| `prefetch`                                 | 使用       | `prefetch: true`；ClientRouter 下默认 `prefetchAll`                                                                                                                        |
+| Server islands（`server:defer`）           | **待评估** | `/music` 可拆成「预渲染外壳 + 延迟岛屿」，见 backlog E2                                                                                                                    |
+| `live content collections`                 | **不用**   | 无请求期内容源需求；`/music` 数据不走内容集合                                                                                                                              |
 
 ## 2. 路由缓存（Astro 7 稳定）
 

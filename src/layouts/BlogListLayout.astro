@@ -27,7 +27,7 @@ const { page, title, description } = Astro.props
 
     <PostIndexNav />
 
-    <PostList posts={page.data} />
+    <PostList posts={page.data} lead={page.currentPage === 1} />
 
     <PagesNav
       prev={{

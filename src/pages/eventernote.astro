@@ -1,0 +1,58 @@
+---
+import PageHeader from '@cp/common/PageHeader.astro'
+import EventCard from '@cp/event/EventCard.astro'
+import { EventList } from '~/constant'
+import Layout from '~/layouts/Layout.astro'
+
+export const prerender = true
+
+const now = new Date()
+const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+
+const upcoming = EventList
+  .filter(event => event.date >= today)
+  .sort((a, b) => a.date.localeCompare(b.date))
+const past = EventList
+  .filter(event => event.date < today)
+  .sort((a, b) => b.date.localeCompare(a.date))
+---
+
+<Layout title="Eventernote">
+  <main class="mx-auto max-w-[96ch] px-4 pb-12 sm:px-6">
+    <PageHeader
+      title="Eventernote"
+      meta={`${EventList.length} 场`}
+      description="跑现地的记录：Live、お渡し会，也有没去成的。"
+    />
+
+    {upcoming.length > 0 && (
+      <section aria-labelledby="upcoming-heading">
+        <div class="mb-4 flex items-baseline justify-between gap-4">
+          <h2 id="upcoming-heading" class="text-2xl font-semibold tracking-tight text-foreground">接下来</h2>
+          <span class="text-xs tabular-nums text-muted-foreground">{upcoming.length} 场</span>
+        </div>
+        <ul class="grid gap-4 sm:grid-cols-2">
+          {upcoming.map((event, index) => <EventCard event={event} next={index === 0} />)}
+        </ul>
+      </section>
+    )}
+
+    {past.length > 0 && (
+      <section aria-labelledby="past-heading" class="mt-12">
+        <div class="mb-4 flex items-baseline justify-between gap-4">
+          <h2 id="past-heading" class="text-2xl font-semibold tracking-tight text-foreground">已经去过</h2>
+          <span class="text-xs tabular-nums text-muted-foreground">{past.length} 场</span>
+        </div>
+        <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {past.map(event => <EventCard event={event} compact />)}
+        </ul>
+      </section>
+    )}
+
+    <p class="mt-8 text-sm leading-relaxed text-muted-foreground">
+      完整记录在
+      <a class="link" href="https://www.eventernote.com/users/Chilfish/events" target="_blank" rel="noopener noreferrer">Eventernote</a>
+      。
+    </p>
+  </main>
+</Layout>

@@ -59,7 +59,7 @@
 - 主题变化通过 `CustomEvent('theme-change')` 广播，giscus 评论据此同步 iframe 主题。
 - 客户端交互只允许出现在：
   - `TableOfContent.tsx`（React island，`client:idle`）
-  - 内联 `<script>`：主题、路由进度条、图片灯箱、评论、回到顶部、图片懒加载
+  - 内联 `<script>`：主题、路由进度条、图片灯箱、评论、回到顶部、图片加载态
 - 需要 React 组件时优先**不加 `client:*`**（纯服务端输出）；只有必须读写 DOM 时才做成 island。
 
 ## 6. 响应式与触摸

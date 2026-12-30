@@ -36,6 +36,8 @@ export default defineConfig({
   routeRules: {
     // 外部接口数据，按天缓存并在过期后后台回源
     '/music': { maxAge: 86400, swr: 3600 },
+    // 反代的 Eventernote 活动封面，长缓存
+    '/eventernote/img/[id]': { maxAge: 604800, swr: 86400 },
   },
   // 全站未使用 sessions，关闭以避免 Cloudflare 额外 provision KV
   session: false,

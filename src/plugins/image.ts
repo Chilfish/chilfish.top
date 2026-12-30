@@ -6,17 +6,11 @@ interface ImagePropsOptions {
 }
 
 function toLazyProperties(properties: Properties, isRss: boolean): Properties {
-  const src = properties.src as string | undefined
-
   return {
     ...properties,
     decoding: 'async',
     loading: 'lazy',
     referrerPolicy: 'same-origin',
-    src: isRss ? src : '/placeholder.webp',
-    ...(isRss
-      ? {}
-      : { dataSrc: src }),
     alt: isRss ? properties.alt : 'image',
   }
 }
@@ -39,7 +33,7 @@ function createFigureCaption(value: string): Element {
 }
 
 /**
- * 把 Markdown 图片转成带占位图的 figure，并给手写 `<figure>` 内的图片补懒加载属性
+ * 把 Markdown 图片转成带说明文字的 figure，并给手写 `<figure>` 内的图片补懒加载属性
  */
 export function imagePlugin(options: ImagePropsOptions) {
   const { isRss } = options
@@ -65,7 +59,7 @@ export function imagePlugin(options: ImagePropsOptions) {
         const parent = ctx.parent(node)
         const insideFigure = parent?.type === 'element' && parent.tagName === 'figure'
 
-        if (insideFigure && !node.properties?.dataSrc)
+        if (insideFigure && node.properties?.loading !== 'lazy')
           ctx.setField(node, 'properties', toLazyProperties(node.properties ?? {}, isRss))
       },
     },

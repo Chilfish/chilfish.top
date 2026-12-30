@@ -45,7 +45,7 @@ bun run build      # 生产构建
 - [ ] **暗色模式**：`DarkToggle` 切换，新增组件明暗均正常；文章代码块配色与背景正确（Shiki `defaultColor: false`，无白底浅字或黑条）
 - [ ] **SEO**：`robots.txt`、sitemap 生成正确；文章页 `article:published_time` 为 ISO 时间
 - [ ] **订阅** `/feed`：返回 `200` + `application/xml`，条目链接为绝对地址（`https://chilfish.top/posts/<slug>/`），响应头含 `Cache-Control: public, max-age=86400`
-- [ ] 图片懒加载与预览（`ImagePreview`）正常
+- [ ] 图片加载骨架、原生懒加载与灯箱 / 赞赏码弹窗正常
 
 ## 3. 内容一致性
 

@@ -1,0 +1,89 @@
+---
+import type { Event } from '~/constant'
+import Image from '@cp/common/Image.astro'
+import { ArrowUpRight } from '@lucide/astro'
+import { formatDate } from '~/utils'
+
+interface Props {
+  event: Event
+  next?: boolean
+  compact?: boolean
+}
+
+const { event, next = false, compact = false } = Astro.props
+
+const cover = `/eventernote/img/${event.id}`
+const performers = event.performers.join('、')
+---
+
+<li
+  class:list={[
+    'group relative flex flex-col overflow-hidden rounded-2xl border bg-card transition-colors hover:border-primary/40',
+    next ? 'border-primary/30' : 'border-border',
+  ]}
+>
+  <div class="relative aspect-[16/9] overflow-hidden bg-muted">
+    <Image
+      src={cover}
+      alt={event.title}
+      width={1200}
+      height={630}
+      lazy={!next}
+      class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+    />
+
+    {(next || event.cancelled) && (
+      <div class="absolute inset-x-0 top-0 flex items-center gap-2 p-3">
+        {next && (
+          <span class="rounded-full bg-background/85 px-2.5 py-1 text-xs font-medium text-primary backdrop-blur-sm">
+            下一场
+          </span>
+        )}
+        {event.cancelled && (
+          <span class="rounded-full bg-background/85 px-2.5 py-1 text-xs text-muted-foreground backdrop-blur-sm">
+            中止
+          </span>
+        )}
+      </div>
+    )}
+  </div>
+
+  <div class="flex flex-1 flex-col p-4 sm:p-5">
+    <div class="flex items-start justify-between gap-3">
+      <time class="text-xs tabular-nums text-muted-foreground" datetime={event.date}>
+        {formatDate(event.date)}
+      </time>
+      <ArrowUpRight class="icon shrink-0 text-muted-foreground transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary" />
+    </div>
+
+    <h3
+      class:list={[
+        'mt-1.5 font-medium leading-snug transition-colors group-hover:text-primary',
+        compact ? 'text-sm sm:text-base' : 'text-base sm:text-lg',
+        event.cancelled ? 'text-muted-foreground' : 'text-foreground',
+      ]}
+    >
+      {event.title}
+    </h3>
+
+    <p class="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+      {[event.venue, event.time].filter(Boolean).join(' · ')}
+    </p>
+
+    {performers && (
+      <p class="mt-1 text-xs leading-relaxed text-muted-foreground">{performers}</p>
+    )}
+
+    {event.note && (
+      <p class="mt-2 text-sm leading-relaxed text-foreground">{event.note}</p>
+    )}
+  </div>
+
+  <a
+    href={`https://www.eventernote.com/events/${event.id}`}
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label={`在 Eventernote 查看 ${event.title}`}
+    class="card-overlay z-0 rounded-2xl focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+  />
+</li>

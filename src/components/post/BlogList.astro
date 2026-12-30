@@ -5,23 +5,75 @@ import Image from '../common/Image.astro'
 
 type Props = {
   posts: Post[]
+  lead?: boolean
 }
 
-const { posts } = Astro.props
+const { posts, lead = false } = Astro.props
 
 const hiddenTags = new Set(['blog', 'note', 'diary'])
 
 function visibleTags(tags: string[]) {
   return tags.filter(tag => !hiddenTags.has(tag)).slice(0, 3)
 }
+
+function postHref(id: string) {
+  return `/posts/${id.split('/').reverse()[0]}/`
+}
+
+let leadPost: Post | undefined
+let restPosts = posts
+if (lead) {
+  leadPost = posts[0]
+  restPosts = posts.slice(1)
+}
 ---
 
-<ul class="w-full divide-y divide-border border-t border-border">
-  { posts.map(({ data: post, id: slug }) => (
+{leadPost && (
+  <article class="border-b border-border pb-6">
+    <a
+      href={postHref(leadPost.id)}
+      class="group grid gap-4 sm:grid-cols-[1fr_auto] sm:items-start sm:gap-8"
+    >
+      <div class="min-w-0">
+        <time class="text-xs tabular-nums text-muted-foreground">
+          {formatDate(leadPost.data.date)}
+        </time>
+        <h2 class="mt-2 text-xl font-semibold leading-snug tracking-tight text-foreground transition-colors group-hover:text-primary sm:text-2xl">
+          {leadPost.data.title}
+        </h2>
+        {leadPost.data.description && (
+          <p class="mt-2 max-w-[60ch] text-sm leading-relaxed text-muted-foreground">
+            {leadPost.data.description}
+          </p>
+        )}
+        {visibleTags(leadPost.data.tags).length > 0 && (
+          <div class="mt-3 flex flex-wrap items-center gap-1.5">
+            {visibleTags(leadPost.data.tags).map(tag => (
+              <span class="rounded-md bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">#{tag}</span>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {leadPost.data.cover && (
+        <Image
+          src={leadPost.data.cover}
+          alt="封面图"
+          width={320}
+          height={200}
+          class="aspect-[16/10] w-full rounded-xl border border-border object-cover object-center sm:w-64"
+        />
+      )}
+    </a>
+  </article>
+)}
+
+<ul class:list={['w-full divide-y divide-border', !leadPost && 'border-t border-border']}>
+  { restPosts.map(({ data: post, id: slug }) => (
     <li>
       <a
         class="group -mx-3 grid grid-cols-[1fr_auto] items-start gap-x-4 gap-y-2 rounded-lg px-3 py-5 transition-colors hover:bg-accent/50 sm:grid-cols-[6.5rem_1fr_auto] sm:gap-x-6"
-        href={`/posts/${slug.split('/').reverse()[0]}/`}
+        href={postHref(slug)}
       >
         <time class="hidden pt-1 text-xs tabular-nums text-muted-foreground sm:block">
           {formatDate(post.date)}
@@ -38,10 +90,10 @@ function visibleTags(tags: string[]) {
             </p>
           )}
 
-          <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+          <div class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
             <time class="tabular-nums sm:hidden">{formatDate(post.date)}</time>
             {visibleTags(post.tags).map(tag => (
-              <span>#{tag}</span>
+              <span class="rounded-md bg-muted px-1.5 py-0.5">#{tag}</span>
             ))}
           </div>
         </div>

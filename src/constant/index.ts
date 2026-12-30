@@ -2,6 +2,7 @@ import { githubHost } from './config'
 import { ProjectList } from './projects'
 
 export * from './config'
+export * from './events'
 export * from './projects'
 
 /** 赞助对应的项目；按名字从项目表取，缺条目时退化为空链接而不是抛错 */

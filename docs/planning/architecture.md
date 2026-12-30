@@ -77,7 +77,7 @@ src/
 
 - Markdown 由 satteri（`@astrojs/markdown-satteri`）解析，自定义插件集中在 `src/plugins/`：
   - `emoji.ts` — mdast 插件，短码转带 `aria-label` 的 emoji
-  - `image.ts` — hast 插件，图片段落转 `<figure>` + 占位图懒加载（RSS 模式保留原始 `src`）
+  - `image.ts` — hast 插件，图片段落转 `<figure>` + 原生懒加载属性（RSS 模式保留原始 `src`）；正文图片由 Astro content layer 按 `image.domains` 优化并输出宽高
   - `link.ts` — hast 插件，外链补 `target` / `rel`，站内 `.md` 链接改写为目录形式
 - `src/plugins/index.ts` 导出 `mdastPlugins` / `hastPlugins`（站点用）与 `markdownCompiler()`（RSS 用，走 `isRss` 变体）
 - 代码高亮由 Astro 内置 Shiki 处理（`astro.config.mjs` 的 `syntaxHighlight` + `shikiConfig`）：

@@ -1,0 +1,101 @@
+---
+import Image from '@cp/common/Image.astro'
+import { ChevronDown, QrCode, X } from '@lucide/astro'
+import { imgHost } from '~/constant'
+---
+
+<details class="group rounded-xl border border-border bg-card">
+  <summary class="flex cursor-pointer list-none items-center justify-between gap-4 rounded-xl px-4 py-3.5 transition-colors hover:bg-accent/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
+    <span class="flex min-w-0 items-center gap-3">
+      <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
+        <QrCode class="size-4" aria-hidden="true" />
+      </span>
+      <span class="min-w-0">
+        <span class="block text-sm font-medium text-foreground">微信 / 支付宝赞赏码</span>
+        <span class="mt-0.5 block text-xs text-muted-foreground">点击展开，金额随意</span>
+      </span>
+    </span>
+    <ChevronDown class="size-4 shrink-0 text-muted-foreground transition-transform duration-200 ease-out group-open:rotate-180" aria-hidden="true" />
+  </summary>
+
+  <div class="border-t border-border p-4 sm:p-6">
+    <div class="flex flex-col items-center gap-4">
+      <button
+        type="button"
+        data-reward-open
+        class="group/zoom block w-full max-w-[28rem] cursor-zoom-in overflow-hidden rounded-lg border border-border focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+        aria-label="放大查看赞赏码"
+      >
+        <Image
+          src={`${imgHost}/reward.png`}
+          alt="微信与支付宝赞赏码"
+          width={982}
+          height={707}
+          class="aspect-[982/707] w-full object-cover transition-transform duration-500 ease-out group-hover/zoom:scale-[1.01]"
+        />
+      </button>
+      <p class="text-xs text-muted-foreground">点击图片可放大 · 可以的话留下你的昵称</p>
+    </div>
+  </div>
+</details>
+
+<dialog
+  id="reward-dialog"
+  aria-labelledby="reward-dialog-title"
+  class="m-auto max-h-[92vh] w-[min(92vw,56rem)] rounded-2xl border border-border bg-background p-0 backdrop:bg-overlay"
+>
+  <div class="flex items-center justify-between gap-4 border-b border-border px-4 py-3">
+    <h2 id="reward-dialog-title" class="text-sm font-medium text-foreground">微信 / 支付宝赞赏码</h2>
+    <button
+      type="button"
+      data-reward-close
+      aria-label="关闭"
+      class="flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+    >
+      <X class="size-4" aria-hidden="true" />
+    </button>
+  </div>
+
+  <div class="flex max-h-[calc(92vh-3.5rem)] items-center justify-center overflow-auto bg-muted p-4">
+    <Image
+      src={`${imgHost}/reward.png`}
+      alt="微信与支付宝赞赏码"
+      width={982}
+      height={707}
+      class="h-auto max-h-full w-full rounded-lg object-contain"
+    />
+  </div>
+</dialog>
+
+<script is:inline>
+function setupRewardDialog() {
+  const dialog = document.getElementById('reward-dialog')
+  if (!dialog || dialog.dataset.ready)
+    return
+
+  const openButton = document.querySelector('[data-reward-open]')
+  const closeButton = dialog.querySelector('[data-reward-close]')
+  if (!openButton || !closeButton)
+    return
+
+  dialog.dataset.ready = 'true'
+
+  openButton.addEventListener('click', () => {
+    if (dialog.open)
+      return
+    dialog.showModal()
+    document.documentElement.style.overflow = 'hidden'
+  })
+
+  closeButton.addEventListener('click', () => dialog.close())
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog)
+      dialog.close()
+  })
+  dialog.addEventListener('close', () => {
+    document.documentElement.style.overflow = ''
+  })
+}
+
+document.addEventListener('astro:page-load', setupRewardDialog)
+</script>

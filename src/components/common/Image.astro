@@ -4,8 +4,8 @@ interface Props {
   alt: string
   width?: number | string
   height?: number | string
-  placeholder?: string
   lazy?: boolean
+  class?: string
   [key: string]: any
 }
 
@@ -14,59 +14,48 @@ const {
   alt,
   width,
   height,
-  placeholder = '/placeholder.webp',
   lazy = true,
+  class: className,
   ...rest
 } = Astro.props
-
-const data = lazy
-  ? {
-    'data-src': src,
-    'src': placeholder,
-    'loading': 'lazy',
-  }
-  : {
-    src,
-  }
 ---
 
 <img
+  src={src}
   alt={alt}
   width={width}
   height={height}
   decoding="async"
-  {...(data as any)}
+  loading={lazy ? 'lazy' : 'eager'}
+  fetchpriority={lazy ? undefined : 'high'}
+  class:list={['img-load', className]}
   {...rest}
 />
 
 <script>
-const imgObserver = new IntersectionObserver((entries) => {
-  entries.forEach((entry) => {
-    if (entry.isIntersecting) {
-      const img = entry.target as HTMLImageElement
-      const src = img.dataset.src!
-      img.setAttribute('src', src)
-      img.removeAttribute('data-src')
+function markLoaded(img: HTMLImageElement) {
+  img.classList.add('is-loaded')
+}
 
-      imgObserver.unobserve(img)
-    }
-  })
-})
+function initImages() {
+  document.querySelectorAll<HTMLImageElement>('img.img-load, article figure img').forEach((img) => {
+    if (img.classList.contains('is-loaded') || img.classList.contains('is-error'))
+      return
 
-function loadImgs() {
-  const imgs = document.querySelectorAll('img')
-  imgs.forEach((img) => {
-    if (img.dataset.src)
-      imgObserver.observe(img)
-    img.onerror = () => {
-      img.src = '/placeholder.webp'
+    if (img.complete) {
+      if (img.naturalWidth > 0)
+        markLoaded(img)
+      else
+        img.classList.add('is-error')
+      return
     }
+
+    img.addEventListener('load', () => markLoaded(img), { once: true })
+    img.addEventListener('error', () => img.classList.add('is-error'), { once: true })
   })
 }
 
-loadImgs()
-
-document.addEventListener('astro:after-swap', () => {
-  loadImgs()
-})
+initImages()
+document.addEventListener('astro:after-swap', initImages)
+document.addEventListener('astro:page-load', initImages)
 </script>
